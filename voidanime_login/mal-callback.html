@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Connecting MAL — AnimeCosmic</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208-logo-transparent">
+    <link rel="stylesheet" href="../site-background.css?v=20261207-appearance">
+    <link rel="stylesheet" href="../site-header.css?v=20261208-logo-full">
+    <style>
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; display: grid; place-items: center; margin: 0; padding: 22px; color: #f2f4f8; font: 600 14px Poppins, sans-serif; }
+        main { width: min(480px, 100%); padding: 28px; border: 1px solid rgba(255,255,255,.18); border-radius: 16px; background: rgba(16,18,22,.82); backdrop-filter: blur(18px); text-align: center; }
+        h1 { margin: 0 0 12px; font-size: 23px; }
+        p { margin: 0 0 18px; color: #aeb5c0; line-height: 1.7; }
+        a { color: #8fc8ff; text-decoration: none; }
+        .status { min-height: 22px; }
+    </style>
+    <link rel="stylesheet" href="/site-text.css?v=20261207-white-text">
+</head>
+<body>
+    <main>
+        <h1 id="title">Connecting your MAL account</h1>
+        <p class="status" id="status" role="status" aria-live="polite">Please wait while AnimeCosmic verifies your authorization.</p>
+        <a id="back" href="../voidanime_profile/index.html?tab=mal-sync" hidden>Return to MAL Sync</a>
+    </main>
+    <script src="../home/js/mal-auth.js"></script>
+    <script>
+        (async () => {
+            const title = document.getElementById("title");
+            const status = document.getElementById("status");
+            const back = document.getElementById("back");
+            try {
+                const result = await window.AnimeCosmicMal.completeOAuth();
+                status.textContent = "MAL connected. Returning to AnimeCosmic…";
+                const destination = result.returnTo.startsWith("/") && !result.returnTo.startsWith("//")
+                    ? result.returnTo
+                    : "/voidanime_profile/index.html?tab=mal-sync";
+                window.history.replaceState({}, "", window.location.pathname);
+                window.setTimeout(() => { window.location.href = destination; }, 650);
+            } catch (error) {
+                title.textContent = "MAL connection wasn’t completed";
+                status.textContent = error.message || "Try connecting to MAL again.";
+                back.hidden = false;
+                window.history.replaceState({}, "", window.location.pathname);
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Watch2Gether Room — AnimeCosmic</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/site-background.css">
+    <link rel="stylesheet" href="/site-text.css">
+    <link rel="stylesheet" href="/site-header.css?v=20261225-no-aura">
+    <link rel="stylesheet" href="/site-footer.css">
+    <style>
+        :root {
+            --rm-text: #f3f6fc;
+            --rm-muted: rgba(255, 255, 255, 0.62);
+            --rm-line: rgba(255, 255, 255, 0.14);
+            --rm-soft: rgba(255, 255, 255, 0.08);
+            --rm-strong: rgba(255, 255, 255, 0.16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--rm-text);
+            font-family: "Inter", sans-serif;
+            background: #070b14;
+        }
+
+        .rm-shell {
+            flex: 1;
+            width: min(1400px, calc(100% - 28px));
+            margin: 86px auto 52px;
+        }
+
+        .rm-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .rm-main {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        /* Pure untinted glassmorphism */
+        .rm-glass {
+            border: 1px solid var(--rm-line);
+            border-radius: 16px;
+            background: transparent;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 20px 54px rgba(0, 0, 0, 0.36);
+        }
+
+        /* Stage / Player Box */
+        .rm-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            min-height: 360px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--rm-line);
+            background: rgba(0, 0, 0, 0.55);
+            display: grid;
+            place-items: center;
+        }
+
+        .rm-stage-bg {
+            position: absolute;
+            inset: -24px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(28px) brightness(0.45);
+            transform: scale(1.08);
+            z-index: 0;
+        }
+
+        .rm-stage-scrim {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.34);
+            z-index: 1;
+        }
+
+        .rm-waiting-card {
+            position: relative;
+            z-index: 2;
+            width: min(420px, calc(100% - 32px));
+            padding: 44px 24px 24px;
+            border-radius: 14px;
+            border: 1px solid var(--rm-line);
+            background: rgba(12, 12, 14, 0.62);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            text-align: center;
+            display: grid;
+            gap: 8px;
+            margin-top: 26px;
+        }
+
+        .rm-host-avatar-lg {
+            position: absolute;
+            top: -34px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.35);
+            background: rgba(20, 20, 24, 0.92);
+            display: grid;
+            place-items: center;
+            font-size: 26px;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .rm-waiting-label {
+            margin: 0;
+            color: var(--rm-muted);
+            font-size: 12px;
+        }
+
+        .rm-host-name {
+            margin: 0;
+            font: 700 15px "Manrope", sans-serif;
+            color: #ffffff;
+        }
+
+        .rm-share-row {
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .rm-share-link {
+            color: #ffffff;
+            font-size: 12px;
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 255, 255, 0.4);
+            text-underline-offset: 3px;
+            word-break: break-all;
+        }
+
+        .rm-icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1px solid var(--rm-line);
+            background: transparent;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-grid;
+            place-items: center;
+            font-size: 12px;
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+
+        .rm-icon-btn:hover {
+            background: var(--rm-strong);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .rm-w2g-ext {
+            margin-top: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .rm-live-overlay {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            gap: 12px;
+            justify-items: center;
+            text-align: center;
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid var(--rm-line);
+            background: rgba(12, 12, 14, 0.68);
+            backdrop-filter: blur(18px);
+            width: min(440px, calc(100% - 32px));
+        }
+
+        .rm-live-overlay[hidden],
+        .rm-waiting-card[hidden] { display: none; }
+
+        .rm-live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            font: 700 11px "Manrope", sans-serif;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+
+        .rm-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ff5c5c;
+        }
+
+        /* Meta bar */
+        .rm-meta-card {
+            padding: 16px 20px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .rm-meta-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .rm-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .rm-host-avatar-sm {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--rm-line);
+            background: transparent;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .rm-room-title {
+            margin: 0;
+            font: 800 17px/1.25 "Manrope", sans-serif;
+            color: #ffffff;
+        }
+
+        .rm-room-sub {
+            margin: 3px 0 0;
+            font-size: 12px;
+            color: var(--rm-muted);
+        }
+
+        .rm-meta-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .rm-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .rm-meta-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 12px;
+            color: var(--rm-muted);
+        }
+
+        .rm-meta-bottom strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .rm-meta-badges {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Server selector panel (untinted glassmorphism) */
+        .rm-servers {
+            padding: 0;
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            overflow: hidden;
+        }
+
+        .rm-servers-note {
+            padding: 18px 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: grid;
+            align-content: center;
+            gap: 6px;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--rm-muted);
+        }
+
+        .rm-servers-note strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .rm-servers-rows {
+            display: grid;
+        }
+
+        .rm-server-row {
+            display: grid;
+            grid-template-columns: 74px minmax(0, 1fr);
+            gap: 12px;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .rm-server-row:last-child {
+            border-bottom: none;
+        }
+
+        .rm-server-lang {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font: 700 11px "Manrope", sans-serif;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        .rm-server-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .rm-server-btn {
+            min-height: 30px;
+            padding: 0 11px;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.84);
+            font: 600 11px "Inter", sans-serif;
+            cursor: pointer;
+            box-shadow: none;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+
+        .rm-server-btn:hover,
+        .rm-server-btn:focus-visible {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.34);
+            color: #ffffff;
+            animation: none !important;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.42);
+        }
+
+        .rm-server-btn.is-active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.72);
+            color: #ffffff;
+        }
+
+        @media (max-width: 760px) {
+            .rm-servers {
+                grid-template-columns: 1fr;
+            }
+            .rm-servers-note {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                padding: 14px 16px;
+            }
+            .rm-server-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+
+        /* Buttons */
+        .rm-btn {
+            min-height: 38px;
+            padding: 0 16px;
+            border: 1px solid var(--rm-line);
+            border-radius: 9px;
+            background: transparent;
+            color: #ffffff;
+            font: 700 13px "Manrope", sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: none;
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+
+        .rm-btn:hover {
+            background: var(--rm-strong);
+            border-color: rgba(255, 255, 255, 0.36);
+        }
+
+        .rm-btn-primary {
+            border-color: rgba(255, 255, 255, 0.42);
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .rm-btn-primary:hover {
+            background: rgba(255, 255, 255, 0.24);
+            border-color: rgba(255, 255, 255, 0.65);
+        }
+
+        /* Host controls */
+        .rm-controls {
+            padding: 18px 20px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .rm-controls-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .rm-controls-head h2 {
+            margin: 0;
+            font: 800 15px "Manrope", sans-serif;
+        }
+
+        .rm-seg {
+            display: inline-flex;
+            border: 1px solid var(--rm-line);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .rm-seg button {
+            min-width: 58px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: var(--rm-muted);
+            font: 700 12px "Manrope", sans-serif;
+            cursor: pointer;
+            box-shadow: none;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+
+        .rm-seg button.is-active {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+        }
+
+        .rm-auto-next {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .rm-auto-next input {
+            accent-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .rm-input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--rm-line);
+            border-radius: 9px;
+            outline: none;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.04);
+            font: 500 13px "Inter", sans-serif;
+        }
+
+        .rm-input:focus {
+            border-color: rgba(255, 255, 255, 0.42);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .rm-ep-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rm-ep-select {
+            height: 36px;
+            min-width: 112px;
+            padding: 0 30px 0 12px;
+            border: 1px solid var(--rm-line);
+            border-radius: 9px;
+            outline: none;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+            font: 600 12px "Inter", sans-serif;
+            cursor: pointer;
+        }
+
+        .rm-ep-select option {
+            color: #ffffff;
+            background: #101218;
+        }
+
+        .rm-ep-find {
+            height: 36px;
+            width: 150px;
+            padding: 0 12px;
+            border: 1px solid var(--rm-line);
+            border-radius: 9px;
+            outline: none;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+            font: 500 12px "Inter", sans-serif;
+        }
+
+        .rm-ep-find:focus,
+        .rm-ep-select:focus {
+            border-color: rgba(255, 255, 255, 0.42);
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        .rm-ep-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .rm-ep-tile {
+            width: 48px;
+            height: 44px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.86);
+            font: 700 13px "Manrope", sans-serif;
+            font-variant-numeric: tabular-nums;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            box-shadow: none;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+
+        .rm-ep-tile:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.36);
+            color: #ffffff;
+        }
+
+        .rm-ep-tile.is-active {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            color: #ffffff;
+        }
+
+        .rm-ep-empty {
+            width: 100%;
+            padding: 12px 0;
+            color: var(--rm-muted);
+            font-size: 12px;
+        }
+
+        /* Anime Info Card */
+        .rm-anime-card {
+            padding: 18px 20px;
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .rm-poster {
+            width: 112px;
+            aspect-ratio: 2 / 3;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--rm-line);
+            background: rgba(255, 255, 255, 0.04);
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            color: var(--rm-muted);
+        }
+
+        .rm-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .rm-anime-body {
+            display: grid;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .rm-anime-body h3 {
+            margin: 0;
+            font: 800 18px/1.3 "Manrope", sans-serif;
+        }
+
+        .rm-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .rm-chip {
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: 1px solid var(--rm-line);
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .rm-anime-desc {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--rm-muted);
+        }
+
+        /* Chat Panel */
+        .rm-chat {
+            position: sticky;
+            top: 86px;
+            height: calc(100vh - 110px);
+            min-height: 500px;
+            max-height: 760px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .rm-chat-head {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--rm-line);
+            text-align: center;
+            font: 700 14px "Manrope", sans-serif;
+            letter-spacing: 0.01em;
+        }
+
+        .rm-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+        }
+
+        .rm-chat-divider {
+            text-align: center;
+            font-size: 11px;
+            color: var(--rm-muted);
+            font-style: italic;
+            margin: 4px 0 8px;
+        }
+
+        .rm-msg {
+            padding: 8px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            display: grid;
+            gap: 3px;
+            word-break: break-word;
+        }
+
+        .rm-msg-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--rm-muted);
+        }
+
+        .rm-msg-meta strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .rm-msg-text {
+            font-size: 13px;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .rm-chat-form {
+            padding: 12px;
+            border-top: 1px solid var(--rm-line);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .rm-chat-form .rm-input {
+            flex: 1;
+            height: 38px;
+            font-size: 12px;
+        }
+
+        .rm-chat-form .rm-btn {
+            min-height: 38px;
+            padding: 0 14px;
+            font-size: 12px;
+        }
+
+        .rm-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translate(-50%, 16px);
+            opacity: 0;
+            pointer-events: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--rm-line);
+            color: #ffffff;
+            background: rgba(14, 14, 18, 0.92);
+            backdrop-filter: blur(12px);
+            font-size: 12px;
+            font-weight: 600;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 60;
+        }
+
+        .rm-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        @media (max-width: 980px) {
+            .rm-layout {
+                grid-template-columns: 1fr;
+            }
+            .rm-chat {
+                position: static;
+                height: 440px;
+                min-height: 360px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .rm-anime-card {
+                flex-direction: column;
+            }
+            .rm-poster {
+                width: 96px;
+            }
+        }
+        .rm-player-actions {
+            position: relative;
+            z-index: 12;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            min-height: 44px;
+            padding: 6px 14px;
+            border-radius: 12px;
+        }
+
+        .rm-player-action-group,
+        .rm-ep-nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+        }
+
+        .rm-action {
+            min-height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 0 6px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #e5e7eb;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+        }
+
+        .rm-action:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .rm-action:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .rm-action-check {
+            font-weight: 800;
+        }
+
+        .rm-action-glyph {
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        html body .rm-action.rm-action-toggle[aria-pressed="true"],
+        html body .rm-action.rm-action-toggle[aria-pressed="true"] .rm-action-check {
+            color: #facc15 !important;
+            -webkit-text-fill-color: #facc15 !important;
+        }
+
+        html body .rm-action.rm-action-toggle[aria-pressed="false"],
+        html body .rm-action.rm-action-toggle[aria-pressed="false"] .rm-action-check {
+            color: #768198 !important;
+            -webkit-text-fill-color: #768198 !important;
+        }
+
+        .rm-stage {
+            position: relative;
+            z-index: 12;
+        }
+
+        .rm-layout.is-expanded {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .rm-layout.is-expanded .rm-chat {
+            position: static;
+            height: 440px;
+            min-height: 360px;
+        }
+
+        .rm-lights-off {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .rm-lights-off[hidden] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <main class="rm-shell">
+        <div class="rm-layout">
+            <div class="rm-main">
+                <!-- Player / Waiting Stage -->
+                <section class="rm-stage" aria-label="Watch2Gether room stage">
+                    <div class="rm-stage-bg" id="stageBg"></div>
+                    <div class="rm-stage-scrim"></div>
+
+                    <div class="rm-waiting-card" id="waitingCard">
+                        <div class="rm-host-avatar-lg" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+                        <p class="rm-waiting-label">This show will be started by</p>
+                        <p class="rm-host-name" id="waitingHostName">Host</p>
+                        <p class="rm-waiting-label" style="margin-top:4px;">Share live to friends</p>
+                        <div class="rm-share-row">
+                            <a class="rm-share-link" id="roomShareAnchor" href="#"></a>
+                            <button class="rm-icon-btn" id="copyRoomLinkBtn" type="button" title="Copy room link" aria-label="Copy room link">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="rm-live-overlay" id="liveOverlay" hidden>
+                        <span class="rm-live-badge"><span class="rm-live-dot"></span> Live</span>
+                        <h3 id="liveEpisodeTitle" style="margin:0; font:800 18px 'Manrope',sans-serif;">Episode 1</h3>
+                        <p style="margin:0; font-size:12px; color:rgba(255,255,255,0.72);">Room playback is live. Jump to the watch page player or open your Watch2Gether room for cross-device sync.</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                            <a class="rm-btn rm-btn-primary" id="liveWatchBtn" href="/home/index.html"><i class="fa-solid fa-play"></i><span>Open Player</span></a>
+                            <a class="rm-btn" id="liveW2gBtn" href="https://w2g.tv" target="_blank" rel="noopener noreferrer" hidden><i class="fa-solid fa-up-right-from-square"></i><span>Open w2g.tv Room</span></a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Player Actions Bar -->
+                <div class="rm-glass rm-player-actions" aria-label="Playback options">
+                    <div class="rm-player-action-group">
+                        <button class="rm-action" id="roomExpandBtn" type="button" aria-pressed="false"><span class="rm-action-glyph" aria-hidden="true">⛶</span> Expand</button>
+                        <button class="rm-action rm-action-toggle" id="roomAutoNextBtn" type="button" aria-pressed="true"><span class="rm-action-check" aria-hidden="true">✓</span> Auto Next</button>
+                        <button class="rm-action rm-action-toggle" id="roomAutoSkipBtn" type="button" aria-pressed="true" title="Skips when intro or outro timing data is available"><span class="rm-action-check" aria-hidden="true">✓</span> Auto Skip</button>
+                        <button class="rm-action" id="roomLightsBtn" type="button" aria-pressed="false"><span class="rm-action-glyph" aria-hidden="true">☼</span> Light</button>
+                        <div class="rm-ep-nav">
+                            <button class="rm-action" id="prevEpBtn" type="button" aria-label="Previous episode"><i class="fa-solid fa-backward-step" aria-hidden="true"></i> Prev</button>
+                            <button class="rm-action" id="nextEpBtn" type="button" aria-label="Next episode">Next <i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meta Bar -->
+                <section class="rm-glass rm-meta-card">
+                    <div class="rm-meta-top">
+                        <div class="rm-meta-left">
+                            <div class="rm-host-avatar-sm" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <h1 class="rm-room-title" id="roomTitle">Watch Party</h1>
+                                <p class="rm-room-sub" id="roomSub">Host • Just now • Waiting</p>
+                            </div>
+                        </div>
+
+                        <div class="rm-meta-right">
+                            <span class="rm-stat"><i class="fa-solid fa-eye"></i> <span id="viewerCount">1</span> viewers</span>
+                            <span class="rm-stat"><i class="fa-regular fa-clock"></i> <span id="roomTimer">00 : 00 : 00</span></span>
+                            <button class="rm-btn rm-btn-primary" id="startLiveBtn" type="button">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Start Live</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="rm-meta-bottom">
+                        <div>Status: <strong id="roomStatusText">waiting</strong></div>
+                        <div class="rm-meta-badges">
+                            <span>Episode: <strong id="metaEpisodeText">1 / 12 EPS</strong></span>
+                            <span>Type: <strong id="metaTypeText">SUB</strong></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Server Options -->
+                <section class="rm-glass rm-servers" aria-label="Streaming servers">
+                    <div class="rm-servers-note">
+                        <span>You're watching <strong id="serverEpisodeLabel">Episode 1</strong>.</span>
+                        <span>If a server doesn't work, try another one beside it.</span>
+                    </div>
+                    <div class="rm-servers-rows">
+                        <div class="rm-server-row">
+                            <span class="rm-server-lang"><i class="fa-regular fa-closed-captioning" aria-hidden="true"></i> SUB</span>
+                            <div class="rm-server-chips" id="subServerChips"></div>
+                        </div>
+                        <div class="rm-server-row">
+                            <span class="rm-server-lang"><i class="fa-solid fa-music" aria-hidden="true"></i> DUB</span>
+                            <div class="rm-server-chips" id="dubServerChips"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Host Controls -->
+                <section class="rm-glass rm-controls" aria-labelledby="hostControlsTitle">
+                    <div class="rm-controls-head">
+                        <h2 id="hostControlsTitle">Host controls</h2>
+
+                        <div class="rm-seg" role="group" aria-label="Audio source">
+                            <button type="button" id="segSubBtn" class="is-active">Sub</button>
+                            <button type="button" id="segDubBtn">Dub</button>
+                        </div>
+
+                        <label class="rm-auto-next">
+                            <input type="checkbox" id="autoNextToggle" checked>
+                            <span>Auto Next</span>
+                        </label>
+                    </div>
+
+                    <div class="rm-ep-toolbar">
+                        <select class="rm-ep-select" id="roomEpRange" aria-label="Episode range"></select>
+                        <input class="rm-ep-find" id="roomEpSearch" type="search" placeholder="Find number" autocomplete="off">
+                    </div>
+                    <div class="rm-ep-grid" id="roomEpList" role="listbox" aria-label="Select episode"></div>
+                </section>
+
+                <!-- Anime Info Card -->
+                <section class="rm-glass rm-anime-card">
+                    <div class="rm-poster" id="animePosterBox">
+                        <i class="fa-solid fa-clapperboard fa-2x" aria-hidden="true"></i>
+                    </div>
+                    <div class="rm-anime-body">
+                        <h3 id="animeCardTitle">Anime Title</h3>
+                        <div class="rm-chips" id="animeCardChips"></div>
+                        <p class="rm-anime-desc" id="animeCardDesc">Watch together with your friends and jump straight into the episode player when ready.</p>
+                        <div>
+                            <a class="rm-btn rm-btn-primary" id="goToWatchBtn" href="/home/index.html">Go to watch page</a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Chat Panel -->
+            <aside class="rm-glass rm-chat" aria-label="Room chat">
+                <div class="rm-chat-head">Chat</div>
+                <div class="rm-chat-messages" id="chatMessages">
+                    <div class="rm-chat-divider" id="chatDivider">Room started just now</div>
+                </div>
+                <form class="rm-chat-form" id="chatForm" autocomplete="off">
+                    <input class="rm-input" id="chatInput" type="text" maxlength="400" placeholder="Send a message...">
+                    <button class="rm-btn rm-btn-primary" type="submit">Send</button>
+                </form>
+            </aside>
+        </div>
+    </main>
+
+    <div class="rm-lights-off" id="lightsOffOverlay" hidden></div>
+    <div class="rm-toast" id="rmToast" role="status" aria-live="polite"></div>
+
+    <script src="/site-header.js"></script>
+    <script src="/site-footer.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const pathParts = window.location.pathname.split("/").filter(Boolean);
+        const roomId = (pathParts[0] === "watch2gether" && pathParts[1] && pathParts[1] !== "create" && !pathParts[1].endsWith(".html"))
+            ? decodeURIComponent(pathParts[1])
+            : (params.get("r") || params.get("room") || "room");
+
+        let savedMeta = null;
+        try {
+            savedMeta = JSON.parse(localStorage.getItem("animecosmic_w2g_meta_" + roomId) || "null");
+        } catch {}
+
+        let animeTitle = (params.get("title") || savedMeta?.title || "Anime Watch Party").trim();
+        let roomName = (params.get("roomName") || savedMeta?.roomName || animeTitle).trim();
+        let hostName = (params.get("host") || "Host").trim();
+        let chatUserName = hostName;
+        (async function loadMalChatName() {
+            try {
+                const localProfile = JSON.parse(localStorage.getItem("voidanime-profile") || "null");
+                const localName = typeof localProfile?.name === "string" ? localProfile.name.trim() : "";
+                if (localName && !params.get("host")) {
+                    chatUserName = localName;
+                }
+            } catch {}
+            try {
+                const res = await fetch("/api/mal/me", { credentials: "same-origin", cache: "no-store" });
+                if (!res.ok) return;
+                const payload = await res.json().catch(() => null);
+                const malName = typeof payload?.name === "string" ? payload.name.trim() : "";
+                if (malName) {
+                    chatUserName = malName;
+                    if (!params.get("host")) {
+                        hostName = malName;
+                        const waitHost = $("#waitingHostName");
+                        if (waitHost) waitHost.textContent = hostName;
+                        const sub = $("#roomSub");
+                        if (sub) sub.textContent = `${hostName} • Just now • ${isLive ? "Live" : "Waiting"}`;
+                    }
+                }
+            } catch {}
+        })();
+        let year = (params.get("year") || savedMeta?.year || "").trim();
+        let format = (params.get("format") || savedMeta?.format || "TV").trim();
+        let poster = (params.get("poster") || savedMeta?.poster || "").trim();
+        const animeId = (params.get("id") || savedMeta?.id || "").trim();
+        const animeIdSource = (params.get("idSource") || savedMeta?.idSource || "anilist").trim().toLowerCase();
+        const rawDescription = (params.get("description") || savedMeta?.description || "").trim();
+        const rawW2gUrl = (params.get("w2gUrl") || savedMeta?.w2gUrl || "").trim();
+        const rawReturnUrl = (params.get("returnUrl") || savedMeta?.returnUrl || "").trim();
+
+        let selectedEpisode = Math.max(1, Number.parseInt(params.get("ep") || params.get("episode") || savedMeta?.episode || "1", 10) || 1);
+        const requestedTotal = Number.parseInt(params.get("totalEpisodes") || savedMeta?.totalEpisodes || "", 10) || 0;
+        let totalEpisodes = Math.max(selectedEpisode, Math.min(2000, requestedTotal > 0 ? requestedTotal : 12));
+        let selectedSource = String(params.get("lang") || savedMeta?.lang || "sub").toLowerCase() === "dub" ? "dub" : "sub";
+        let isLive = false;
+        let timerSeconds = 0;
+        let timerInterval = null;
+
+        let safeReturnUrl = "/home/index.html";
+        if (rawReturnUrl) {
+            try {
+                const parsed = new URL(rawReturnUrl, window.location.origin);
+                if (parsed.origin === window.location.origin) {
+                    safeReturnUrl = parsed.pathname + parsed.search + parsed.hash;
+                }
+            } catch {}
+        }
+
+        let safeW2gUrl = "";
+        if (rawW2gUrl) {
+            try {
+                const parsed = new URL(rawW2gUrl);
+                if (parsed.protocol === "https:" && (parsed.hostname === "w2g.tv" || parsed.hostname.endsWith(".w2g.tv"))) {
+                    safeW2gUrl = parsed.toString();
+                }
+            } catch {}
+        }
+
+        const shortUrlObj = new URL(window.location.origin + window.location.pathname);
+        shortUrlObj.searchParams.set("r", roomId);
+        if (animeId && animeIdSource === "anilist") shortUrlObj.searchParams.set("id", animeId);
+        if (selectedEpisode > 1) shortUrlObj.searchParams.set("ep", String(selectedEpisode));
+        if (selectedSource === "dub") shortUrlObj.searchParams.set("lang", "dub");
+        const shortRoomUrl = shortUrlObj.toString();
+
+        const $ = (sel) => document.querySelector(sel);
+
+        document.title = `${roomName} — Watch2Gether — AnimeCosmic`;
+        $("#roomTitle").textContent = roomName;
+        $("#animeCardTitle").textContent = animeTitle;
+        $("#waitingHostName").textContent = hostName;
+        $("#roomShareAnchor").textContent = shortRoomUrl;
+        $("#roomShareAnchor").href = shortRoomUrl;
+        $("#goToWatchBtn").href = safeReturnUrl;
+        $("#liveWatchBtn").href = safeReturnUrl;
+
+        if (safeW2gUrl) {
+            $("#liveW2gBtn").hidden = false;
+            $("#liveW2gBtn").href = safeW2gUrl;
+        }
+
+        if (poster) {
+            try {
+                const pUrl = new URL(poster, window.location.origin);
+                if (pUrl.protocol === "https:" || pUrl.protocol === "http:") {
+                    $("#stageBg").style.backgroundImage = `url("${pUrl.toString().replace(/"/g, '\\"')}")`;
+                    const img = document.createElement("img");
+                    img.src = pUrl.toString();
+                    img.alt = animeTitle;
+                    $("#animePosterBox").innerHTML = "";
+                    $("#animePosterBox").appendChild(img);
+                }
+            } catch {}
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = $("#rmToast");
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+        }
+
+        $("#copyRoomLinkBtn").addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(shortRoomUrl);
+                showToast("Room link copied");
+            } catch {
+                showToast("Copy failed — copy the URL from the address bar");
+            }
+        });
+
+        const subServers = [
+            "Auto",
+            "MegaPlay",
+            "HD-2",
+            "HD-1",
+            "H-SUB",
+            "ZokoAnime · Sub · MAL",
+            "ZokoAnime · H-Sub · MAL",
+            "strm.cx · Sub",
+            "strm.cx · S-Sub",
+            "strm.cx · H-Sub",
+            "VidNest",
+            "VidNest · AnimePahe"
+        ];
+        const dubServers = [
+            "Auto",
+            "MegaPlay",
+            "ZokoAnime · Dub · MAL",
+            "strm.cx · Dub",
+            "VidNest",
+            "VidNest · AnimePahe"
+        ];
+        let selectedServer = "Auto";
+
+        let lastRmServerPointerAt = 0;
+        function renderServerRow(containerId, list, lang) {
+            const box = $(containerId);
+            box.innerHTML = "";
+            for (const label of list) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "rm-server-btn" + (selectedSource === lang && selectedServer === label ? " is-active" : "");
+                btn.textContent = label;
+                const activate = () => {
+                    selectedSource = lang;
+                    selectedServer = label;
+                    updateStatusUI();
+                    sendRoomStatePatch({ lang, server: label });
+                    showToast(`Selected ${label} (${lang.toUpperCase()})`);
+                };
+                btn.addEventListener("pointerdown", (event) => {
+                    if (event.button !== 0) return;
+                    lastRmServerPointerAt = Date.now();
+                    activate();
+                });
+                btn.addEventListener("click", () => {
+                    if (Date.now() - lastRmServerPointerAt < 450) return;
+                    activate();
+                });
+                box.appendChild(btn);
+            }
+        }
+
+        function updateStatusUI() {
+            const statusWord = isLive ? "live" : "waiting";
+            $("#roomStatusText").textContent = statusWord;
+            $("#roomSub").textContent = `${hostName} • Just now • ${isLive ? "Live" : "Waiting"}`;
+            $("#metaEpisodeText").textContent = `${selectedEpisode} / ${totalEpisodes} EPS`;
+            $("#metaTypeText").textContent = selectedSource.toUpperCase();
+            $("#serverEpisodeLabel").textContent = `Episode ${selectedEpisode}`;
+            $("#liveEpisodeTitle").textContent = `${animeTitle} — Episode ${selectedEpisode} (${selectedSource.toUpperCase()})`;
+            $("#segSubBtn").classList.toggle("is-active", selectedSource === "sub");
+            $("#segDubBtn").classList.toggle("is-active", selectedSource === "dub");
+            $("#waitingCard").hidden = isLive;
+            $("#liveOverlay").hidden = !isLive;
+            $("#startLiveBtn").innerHTML = isLive
+                ? '<i class="fa-solid fa-stop"></i><span>Stop Live</span>'
+                : '<i class="fa-solid fa-play"></i><span>Start Live</span>';
+
+            renderServerRow("#subServerChips", subServers, "sub");
+            renderServerRow("#dubServerChips", dubServers, "dub");
+
+            const chips = [];
+            if (format && format !== "N/A") chips.push(format);
+            if (year && year !== "N/A") chips.push(year);
+            chips.push(`${totalEpisodes} Eps`);
+            chips.push(selectedSource.toUpperCase());
+            const container = $("#animeCardChips");
+            container.innerHTML = "";
+            for (const label of chips) {
+                const span = document.createElement("span");
+                span.className = "rm-chip";
+                span.textContent = label;
+                container.appendChild(span);
+            }
+
+            if ($("#prevEpBtn")) $("#prevEpBtn").disabled = selectedEpisode <= 1;
+            if ($("#nextEpBtn")) $("#nextEpBtn").disabled = selectedEpisode >= totalEpisodes;
+            if ($("#roomAutoNextBtn")) $("#roomAutoNextBtn").setAttribute("aria-pressed", String(roomAutoNext));
+            if ($("#roomAutoSkipBtn")) $("#roomAutoSkipBtn").setAttribute("aria-pressed", String(roomAutoSkip));
+            if ($("#autoNextToggle")) $("#autoNextToggle").checked = roomAutoNext;
+        }
+
+        let roomSavedSettings = {};
+        try { roomSavedSettings = JSON.parse(localStorage.getItem("voidanime-settings") || "{}"); } catch { roomSavedSettings = {}; }
+        let roomAutoNext = roomSavedSettings.autoNext ?? true;
+        let roomAutoSkip = roomSavedSettings.autoSkip ?? true;
+
+        function saveRoomPlaybackSettings() {
+            try {
+                const merged = { ...roomSavedSettings, autoNext: roomAutoNext, autoSkip: roomAutoSkip };
+                roomSavedSettings = merged;
+                localStorage.setItem("voidanime-settings", JSON.stringify(merged));
+            } catch {}
+        }
+
+        function goToRoomEpisode(nextEp) {
+            const clamped = Math.max(1, Math.min(totalEpisodes, Number(nextEp) || 1));
+            if (clamped === selectedEpisode) return;
+            selectedEpisode = clamped;
+            currentRangeStart = Math.floor((selectedEpisode - 1) / EP_RANGE_SIZE) * EP_RANGE_SIZE + 1;
+            updateStatusUI();
+            renderEpisodes($("#roomEpSearch").value);
+            sendRoomStatePatch({ episode: clamped });
+        }
+
+        $("#roomExpandBtn")?.addEventListener("click", (event) => {
+            const expanded = document.querySelector(".rm-layout").classList.toggle("is-expanded");
+            event.currentTarget.setAttribute("aria-pressed", String(expanded));
+            event.currentTarget.innerHTML = '<span class="rm-action-glyph" aria-hidden="true">⛶</span> ' + (expanded ? "Collapse" : "Expand");
+        });
+
+        $("#roomLightsBtn")?.addEventListener("click", (event) => {
+            const dimmed = $("#lightsOffOverlay").hidden;
+            $("#lightsOffOverlay").hidden = !dimmed;
+            event.currentTarget.setAttribute("aria-pressed", String(dimmed));
+            event.currentTarget.innerHTML = '<span class="rm-action-glyph" aria-hidden="true">☼</span> ' + (dimmed ? "Light on" : "Light");
+        });
+
+        $("#roomAutoNextBtn")?.addEventListener("click", () => {
+            roomAutoNext = !roomAutoNext;
+            saveRoomPlaybackSettings();
+            updateStatusUI();
+            showToast(roomAutoNext ? "Auto Next on" : "Auto Next off");
+        });
+
+        $("#autoNextToggle")?.addEventListener("change", (event) => {
+            roomAutoNext = Boolean(event.target.checked);
+            saveRoomPlaybackSettings();
+            updateStatusUI();
+        });
+
+        $("#roomAutoSkipBtn")?.addEventListener("click", () => {
+            roomAutoSkip = !roomAutoSkip;
+            saveRoomPlaybackSettings();
+            updateStatusUI();
+            showToast(roomAutoSkip ? "Auto Skip on (when player provides intro/outro markers)" : "Auto Skip off");
+        });
+
+        $("#prevEpBtn")?.addEventListener("click", () => goToRoomEpisode(selectedEpisode - 1));
+        $("#nextEpBtn")?.addEventListener("click", () => goToRoomEpisode(selectedEpisode + 1));
+
+        function formatTimer(sec) {
+            const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+            const s = String(sec % 60).padStart(2, "0");
+            return `${h} : ${m} : ${s}`;
+        }
+
+        $("#startLiveBtn").addEventListener("click", () => {
+            isLive = !isLive;
+            if (isLive) {
+                clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    timerSeconds += 1;
+                    $("#roomTimer").textContent = formatTimer(timerSeconds);
+                }, 1000);
+                showToast("Room is now live");
+            } else {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                showToast("Room paused");
+            }
+            updateStatusUI();
+            sendRoomStatePatch({ isLive });
+        });
+
+        $("#segSubBtn").addEventListener("click", () => {
+            selectedSource = "sub";
+            updateStatusUI();
+            sendRoomStatePatch({ lang: "sub" });
+        });
+
+        $("#segDubBtn").addEventListener("click", () => {
+            selectedSource = "dub";
+            updateStatusUI();
+            sendRoomStatePatch({ lang: "dub" });
+        });
+
+        const EP_RANGE_SIZE = 50;
+        let currentRangeStart = Math.floor((selectedEpisode - 1) / EP_RANGE_SIZE) * EP_RANGE_SIZE + 1;
+
+        function pad3(n) {
+            return String(n).padStart(3, "0");
+        }
+
+        function renderEpisodeRangeSelect() {
+            const select = $("#roomEpRange");
+            select.innerHTML = "";
+            const totalRanges = Math.max(1, Math.ceil(totalEpisodes / EP_RANGE_SIZE));
+            for (let i = 0; i < totalRanges; i += 1) {
+                const start = i * EP_RANGE_SIZE + 1;
+                const end = (i + 1) * EP_RANGE_SIZE;
+                const opt = document.createElement("option");
+                opt.value = String(start);
+                opt.textContent = `${pad3(start)}-${pad3(end)}`;
+                if (start === currentRangeStart) opt.selected = true;
+                select.appendChild(opt);
+            }
+        }
+
+        function renderEpisodes(filter = "") {
+            renderEpisodeRangeSelect();
+            const listEl = $("#roomEpList");
+            const query = String(filter || "").trim();
+            listEl.innerHTML = "";
+            const rangeEnd = Math.min(totalEpisodes, currentRangeStart + EP_RANGE_SIZE - 1);
+            const startNum = query ? 1 : currentRangeStart;
+            const endNum = query ? totalEpisodes : rangeEnd;
+            let count = 0;
+
+            for (let num = startNum; num <= endNum; num += 1) {
+                const label = String(num).padStart(2, "0");
+                if (query && !String(num).includes(query) && !label.includes(query)) continue;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "rm-ep-tile" + (num === selectedEpisode ? " is-active" : "");
+                btn.setAttribute("role", "option");
+                btn.setAttribute("aria-selected", String(num === selectedEpisode));
+                btn.setAttribute("title", `Episode ${num}`);
+                btn.textContent = label;
+                btn.addEventListener("click", () => {
+                    selectedEpisode = num;
+                    currentRangeStart = Math.floor((selectedEpisode - 1) / EP_RANGE_SIZE) * EP_RANGE_SIZE + 1;
+                    updateStatusUI();
+                    renderEpisodes($("#roomEpSearch").value);
+                    sendRoomStatePatch({ episode: num });
+                });
+                listEl.appendChild(btn);
+                count += 1;
+            }
+
+            if (count === 0) {
+                const empty = document.createElement("div");
+                empty.className = "rm-ep-empty";
+                empty.textContent = "No matching episode found.";
+                listEl.appendChild(empty);
+            }
+        }
+
+        $("#roomEpRange").addEventListener("change", (event) => {
+            currentRangeStart = Number.parseInt(event.target.value, 10) || 1;
+            renderEpisodes($("#roomEpSearch").value);
+        });
+
+        $("#roomEpSearch").addEventListener("input", (event) => {
+            renderEpisodes(event.target.value);
+        });
+
+        // Real-time room sync via Cloudflare Durable Objects WebSocket (with local BroadcastChannel fallback)
+        const chatStorageKey = "animecosmic_w2g_chat_" + roomId;
+        let roomSocket = null;
+        let socketConnected = false;
+        let reconnectDelayMs = 1500;
+        let reconnectTimer = null;
+        let chatChannel = null;
+
+        try {
+            if (typeof BroadcastChannel !== "undefined") {
+                chatChannel = new BroadcastChannel("animecosmic-room-chat-" + roomId);
+                chatChannel.addEventListener("message", (event) => {
+                    if (!socketConnected && event?.data?.type === "chat" && event.data.message) {
+                        appendChatMessage(event.data.message, false);
+                    }
+                });
+            }
+        } catch {}
+
+        function escapeText(value) {
+            return String(value || "");
+        }
+
+        function appendChatMessage(msg, persist = true) {
+            const box = $("#chatMessages");
+            const item = document.createElement("div");
+            item.className = "rm-msg";
+
+            const meta = document.createElement("div");
+            meta.className = "rm-msg-meta";
+            const author = document.createElement("strong");
+            const rawAuthor = escapeText(msg.author || hostName).trim();
+            const isHostMsg = msg.isHost === true || (msg.isHost !== false && rawAuthor.toLowerCase() === hostName.toLowerCase());
+            author.textContent = isHostMsg && rawAuthor.toLowerCase() !== "host" && !rawAuthor.toLowerCase().endsWith("(host)")
+                ? `${rawAuthor} (Host)`
+                : rawAuthor;
+            const time = document.createElement("span");
+            time.textContent = escapeText(msg.time || "");
+            meta.appendChild(author);
+            meta.appendChild(time);
+
+            const body = document.createElement("div");
+            body.className = "rm-msg-text";
+            body.textContent = escapeText(msg.text || "");
+
+            item.appendChild(meta);
+            item.appendChild(body);
+            box.appendChild(item);
+            box.scrollTop = box.scrollHeight;
+
+            if (persist) {
+                try {
+                    const existing = JSON.parse(sessionStorage.getItem(chatStorageKey) || "[]");
+                    existing.push(msg);
+                    sessionStorage.setItem(chatStorageKey, JSON.stringify(existing.slice(-100)));
+                } catch {}
+            }
+        }
+
+        function sendRoomStatePatch(patch) {
+            if (roomSocket && roomSocket.readyState === WebSocket.OPEN) {
+                try {
+                    roomSocket.send(JSON.stringify({ type: "state", patch }));
+                } catch {}
+            }
+        }
+
+        function applyRemoteState(state) {
+            if (!state || typeof state !== "object") return;
+            let changed = false;
+            if (state.title && state.title !== animeTitle) {
+                animeTitle = state.title;
+                $("#animeCardTitle").textContent = animeTitle;
+            }
+            if (state.roomName && state.roomName !== roomName) {
+                roomName = state.roomName;
+                $("#roomTitle").textContent = roomName;
+                document.title = `${roomName} — Watch2Gether — AnimeCosmic`;
+            }
+            if (Number.isInteger(state.totalEpisodes) && state.totalEpisodes >= 1) {
+                totalEpisodes = Math.min(2000, state.totalEpisodes);
+                changed = true;
+            }
+            if (Number.isInteger(state.episode) && state.episode >= 1 && state.episode !== selectedEpisode) {
+                selectedEpisode = state.episode;
+                currentRangeStart = Math.floor((selectedEpisode - 1) / EP_RANGE_SIZE) * EP_RANGE_SIZE + 1;
+                changed = true;
+            }
+            if ((state.lang === "sub" || state.lang === "dub") && state.lang !== selectedSource) {
+                selectedSource = state.lang;
+                changed = true;
+            }
+            if (typeof state.server === "string" && state.server && state.server !== selectedServer) {
+                selectedServer = state.server;
+                changed = true;
+            }
+            if (typeof state.isLive === "boolean" && state.isLive !== isLive) {
+                isLive = state.isLive;
+                if (isLive) {
+                    clearInterval(timerInterval);
+                    timerInterval = setInterval(() => {
+                        timerSeconds += 1;
+                        $("#roomTimer").textContent = formatTimer(timerSeconds);
+                    }, 1000);
+                } else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                changed = true;
+            }
+            if (state.poster && !poster) {
+                poster = state.poster;
+                try {
+                    const pUrl = new URL(poster, window.location.origin);
+                    if (pUrl.protocol === "https:" || pUrl.protocol === "http:") {
+                        $("#stageBg").style.backgroundImage = `url("${pUrl.toString().replace(/"/g, '\\"')}")`;
+                        const img = document.createElement("img");
+                        img.src = pUrl.toString();
+                        img.alt = animeTitle;
+                        $("#animePosterBox").innerHTML = "";
+                        $("#animePosterBox").appendChild(img);
+                    }
+                } catch {}
+            }
+            if (changed) {
+                updateStatusUI();
+                renderEpisodes($("#roomEpSearch").value);
+            }
+        }
+
+        function connectRoomWebSocket() {
+            if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+            const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+            const wsUrl = `${wsProto}//${window.location.host}/api/room/${encodeURIComponent(roomId)}/ws`;
+
+            try {
+                roomSocket = new WebSocket(wsUrl);
+            } catch {
+                return;
+            }
+
+            roomSocket.addEventListener("open", () => {
+                socketConnected = true;
+                reconnectDelayMs = 1500;
+            });
+
+            roomSocket.addEventListener("message", (event) => {
+                let data = null;
+                try { data = JSON.parse(event.data); } catch { return; }
+                if (!data || typeof data !== "object") return;
+
+                if (data.type === "init") {
+                    if (Number.isInteger(data.viewers)) $("#viewerCount").textContent = String(Math.max(1, data.viewers));
+                    if (data.state) applyRemoteState(data.state);
+                    if (Array.isArray(data.messages) && data.messages.length > 0) {
+                        const box = $("#chatMessages");
+                        box.innerHTML = '<div class="rm-chat-divider" id="chatDivider">Room chat synced live</div>';
+                        for (const m of data.messages) appendChatMessage(m, false);
+                    }
+                    return;
+                }
+
+                if (data.type === "chat" && data.message) {
+                    appendChatMessage(data.message, true);
+                    return;
+                }
+
+                if (data.type === "state" && data.state) {
+                    applyRemoteState(data.state);
+                    return;
+                }
+
+                if (data.type === "presence" && Number.isInteger(data.viewers)) {
+                    $("#viewerCount").textContent = String(Math.max(1, data.viewers));
+                }
+            });
+
+            roomSocket.addEventListener("close", () => {
+                socketConnected = false;
+                clearTimeout(reconnectTimer);
+                reconnectTimer = setTimeout(connectRoomWebSocket, reconnectDelayMs);
+                reconnectDelayMs = Math.min(15000, reconnectDelayMs * 1.5);
+            });
+
+            roomSocket.addEventListener("error", () => {
+                socketConnected = false;
+            });
+        }
+
+        try {
+            const savedChat = JSON.parse(sessionStorage.getItem(chatStorageKey) || "[]");
+            if (Array.isArray(savedChat)) {
+                for (const m of savedChat) appendChatMessage(m, false);
+            }
+        } catch {}
+
+        $("#chatForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const input = $("#chatInput");
+            const text = input.value.trim();
+            if (!text) return;
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            const message = {
+                author: chatUserName,
+                isHost: chatUserName.toLowerCase() === hostName.toLowerCase(),
+                text,
+                time: timeStr
+            };
+
+            if (roomSocket && roomSocket.readyState === WebSocket.OPEN) {
+                roomSocket.send(JSON.stringify({ type: "chat", message }));
+            } else {
+                appendChatMessage(message, true);
+                chatChannel?.postMessage({ type: "chat", message });
+            }
+            input.value = "";
+        });
+
+        connectRoomWebSocket();
+
+        function cleanSummaryText(raw) {
+            return String(raw || "")
+                .replace(/<br\s*\/?>/gi, " ")
+                .replace(/<[^>]+>/g, "")
+                .replace(/&amp;/g, "&")
+                .replace(/&lt;/g, "<")
+                .replace(/&gt;/g, ">")
+                .replace(/&quot;/g, '"')
+                .replace(/&#0?39;/g, "'")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        async function loadAnimeSummary() {
+            const descEl = $("#animeCardDesc");
+            if (rawDescription) {
+                descEl.textContent = cleanSummaryText(rawDescription);
+                return;
+            }
+
+            const numericId = Number.parseInt(animeId, 10);
+            const useIdLookup = animeIdSource === "anilist" && Number.isInteger(numericId) && numericId > 0;
+            const query = useIdLookup
+                ? "query ($id: Int) { Media(id: $id, type: ANIME) { description(asHtml: false) } }"
+                : "query ($search: String) { Media(search: $search, type: ANIME) { description(asHtml: false) } }";
+            const variables = useIdLookup ? { id: numericId } : { search: animeTitle };
+
+            try {
+                const res = await fetch("https://graphql.anilist.co", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify({ query, variables })
+                });
+                const json = await res.json().catch(() => null);
+                const summary = cleanSummaryText(json?.data?.Media?.description);
+                if (summary) descEl.textContent = summary;
+            } catch {}
+        }
+
+        updateStatusUI();
+        renderEpisodes();
+        loadAnimeSummary();
+    </script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+.discover-page {
+    min-height: 100vh;
+    background-color: #111114;
+    background-image: radial-gradient(ellipse at 53% 0%, rgba(95, 77, 118, .16), transparent 48%);
+}
+
+.discover-page .site-global-header {
+    background: rgba(255, 255, 255, .035);
+    border-bottom-color: rgba(255, 255, 255, .13);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .07), 0 8px 28px rgba(0, 0, 0, .13);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+}
+
+.discover-main {
+    min-height: calc(100vh - 72px);
+    padding-top: 72px;
+}
+
+.discover-showcase-section {
+    width: 100%;
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 7px 26px 32px;
+}
+
+.discover-heading,
+.discover-actions,
+.discover-title-line {
+    display: flex;
+    align-items: center;
+}
+
+.discover-heading {
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.discover-heading h1 {
+    color: #f8f8fa;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -.035em;
+    line-height: 1.2;
+}
+
+.discover-mood {
+    margin-top: 3px;
+    color: rgba(245, 244, 248, .86);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.discover-mood span { color: rgba(208, 207, 216, .72); font-weight: 400; }
+
+.discover-showcase {
+    min-width: 0;
+}
+
+.discover-carousel-wrap {
+    position: relative;
+    min-width: 0;
+    height: clamp(220px, 18.3vw, 260px);
+}
+
+.discover-carousel {
+    display: flex;
+    height: 100%;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+.discover-carousel::-webkit-scrollbar { display: none; }
+
+.discover-carousel-item {
+    position: relative;
+    display: block;
+    flex: 0 0 clamp(126px, 12.25vw, 168px);
+    height: 100%;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .06);
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: border-color .18s ease, transform .18s ease, opacity .18s ease;
+}
+
+.discover-poster-button { overflow: hidden; padding: 0; cursor: pointer; }
+.discover-poster-button img,
+.discover-expanded-preview { display: block; width: 100%; height: 100%; object-fit: cover; }
+.discover-poster-button img { opacity: .84; transition: opacity .2s ease, transform .3s ease; }
+.discover-poster-button:hover img { opacity: 1; transform: scale(1.035); }
+
+.discover-carousel-item.is-expanded {
+    flex-basis: clamp(350px, 33vw, 460px);
+    border-color: rgba(210, 184, 255, .82);
+    box-shadow: 0 0 0 1px rgba(210, 184, 255, .48), 0 7px 24px rgba(0, 0, 0, .34);
+    background: #08080b;
+}
+
+.discover-expanded-preview,
+.discover-player-mount {
+    position: absolute;
+    inset: 0;
+}
+
+.discover-expanded-preview { z-index: 0; }
+.discover-player-mount { z-index: 1; opacity: 0; background: #08080b; transition: opacity .2s ease; }
+.discover-player-mount.is-ready { opacity: 1; }
+.discover-player-mount iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+.discover-player-mute {
+    position: absolute;
+    z-index: 3;
+    right: 11px;
+    bottom: 10px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .48);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(14, 14, 17, .62);
+    font-size: 12px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.discover-player-mute:hover { background: rgba(14, 14, 17, .9); }
+
+.discover-carousel-status {
+    display: grid;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    place-items: center;
+    padding: 18px 28px;
+    color: rgba(229, 227, 236, .72);
+    font-size: 12px;
+    text-align: center;
+}
+
+.discover-trailer-verifier {
+    position: fixed;
+    z-index: 0;
+    top: 0;
+    left: -220px;
+    width: 200px;
+    height: 200px;
+    overflow: hidden;
+    pointer-events: none;
+}
+.discover-trailer-verifier > div { width: 200px; height: 200px; }
+
+.discover-carousel-arrow {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    display: grid;
+    width: 39px;
+    height: 39px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(18, 18, 21, .67);
+    font-size: 12px;
+    transform: translateY(-50%);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.discover-carousel-arrow:hover:not(:disabled) { background: rgba(18, 18, 21, .92); }
+.discover-carousel-arrow:disabled { cursor: default; opacity: .4; }
+.discover-carousel-arrow.is-previous { left: -5px; }
+.discover-carousel-arrow.is-next { right: -5px; }
+
+.discover-feature { padding: 31px 0 0; }
+.discover-title-line { flex-wrap: wrap; gap: 8px 15px; }
+.discover-feature h2 { color: #f8f8fa; font-size: clamp(25px, 2.35vw, 31px); font-weight: 800; letter-spacing: -.035em; line-height: 1.25; }
+.discover-meta { display: flex; flex-wrap: wrap; align-items: center; color: rgba(238, 237, 243, .79); font-size: 11px; font-weight: 600; }
+.discover-meta span + span::before { content: "·"; padding: 0 8px; color: rgba(236, 234, 243, .55); }
+
+.discover-description {
+    display: -webkit-box;
+    overflow: hidden;
+    max-width: 720px;
+    margin: 9px 0 11px;
+    color: rgba(235, 233, 241, .73);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.8;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.discover-actions { flex-wrap: wrap; gap: 8px; }
+.discover-actions button {
+    display: inline-flex;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 15px;
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 8px;
+    color: rgba(247, 246, 249, .92);
+    background: rgba(255, 255, 255, .085);
+    font-size: 11px;
+    font-weight: 600;
+    transition: background .18s ease, transform .18s ease;
+}
+
+.discover-actions button:hover:not(:disabled) { background: rgba(255, 255, 255, .16); transform: translateY(-1px); }
+.discover-actions .discover-watch { border-color: #fff; color: #111; background: #fff; }
+.discover-actions .discover-watch:hover:not(:disabled) { background: #e7e7e9; }
+.discover-actions .discover-list { width: 40px; padding: 0; font-size: 12px; }
+.discover-actions .discover-list.is-saved { color: #cce9ff; border-color: rgba(131, 197, 255, .52); background: rgba(47, 140, 255, .19); }
+.discover-actions button:disabled { cursor: wait; opacity: .62; }
+.discover-list-status { color: #e6e7ee; font-size: 11px; }
+
+@media (max-width: 1050px) {
+    .discover-showcase-section { padding-inline: 22px; }
+    .discover-carousel-item { flex-basis: clamp(118px, 15vw, 154px); }
+    .discover-carousel-item.is-expanded { flex-basis: clamp(330px, 42vw, 430px); }
+}
+
+@media (max-width: 700px) {
+    .discover-main { padding-top: 64px; }
+    .discover-showcase-section { padding: 14px 17px 28px; }
+    .discover-heading { align-items: flex-start; margin-bottom: 22px; }
+    .discover-heading h1 { font-size: 22px; }
+    .discover-carousel-wrap { height: clamp(170px, 44vw, 220px); }
+    .discover-carousel-item { flex-basis: clamp(108px, 25vw, 145px); }
+    .discover-carousel-item.is-expanded { flex-basis: min(78vw, 370px); }
+    .discover-carousel-arrow.is-previous { left: 5px; }
+    .discover-carousel-arrow.is-next { right: 5px; }
+    .discover-feature { padding-top: 20px; }
+    .discover-title-line { align-items: flex-start; flex-direction: column; gap: 6px; }
+    .discover-feature h2 { font-size: 25px; }
+    .discover-description { font-size: 11px; }
+}
+
+@media (max-width: 460px) {
+    .discover-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+    .discover-carousel-wrap { height: 165px; }
+    .discover-carousel-item { flex-basis: 108px; }
+    .discover-carousel-item.is-expanded { flex-basis: 78vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .discover-page *, .discover-page *::before, .discover-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

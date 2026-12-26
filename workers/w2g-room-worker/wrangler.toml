@@ -1,0 +1,11 @@
+name = "animecosmic-w2g-room-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "W2G_ROOM"
+class_name = "WatchPartyRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WatchPartyRoom"]

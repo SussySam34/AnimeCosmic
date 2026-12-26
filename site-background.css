@@ -1,0 +1,16 @@
+body:not(.login-page) {
+    background-color: #050609 !important;
+    background-image:
+        linear-gradient(rgba(4, 5, 9, .30), rgba(4, 5, 9, .42)),
+        var(--site-background-image, url("assets/animecosmic-space-background.jpg")) !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+}
+
+/* The SEO landing page shows the selected wallpaper at full brightness. */
+body.net-page:not(.login-page) {
+    background-image:
+        var(--site-background-image, url("assets/animecosmic-space-background.jpg")) !important;
+}

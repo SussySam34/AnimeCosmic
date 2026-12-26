@@ -1,0 +1,20 @@
+.env
+.voidanime-cache/
+
+# Local cache
+.voidanime-cache/
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.dev.vars*
+/dist/
+.deno_cache/
+.wrangler-auth/
+
+# Logs
+*.log

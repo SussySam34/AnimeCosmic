@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208-logo-transparent">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover anime picked for your next watch.">
+    <title>Explore Anime | AnimeCosmic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="discover.css?v=20261122-hide-discover-actions">
+    <link rel="stylesheet" href="../site-header.css?v=20261209-mobile-sidebar-clear">
+    <link rel="stylesheet" href="../site-footer.css">
+    <link rel="stylesheet" href="../site-background.css?v=20261207-appearance">
+    <link rel="stylesheet" href="/site-text.css?v=20261210-discover-watch-black">
+</head>
+<body class="discover-page">
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">Anime<span>Cosmic</span></a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="trending.html">Trending</a>
+            
+            <a href="explore.html" aria-current="page">Explore</a>
+        </nav>
+    </div>
+</header>
+
+<main class="discover-main">
+    <section class="discover-showcase-section" aria-labelledby="discoverHeading">
+        <div class="discover-heading">
+            <div>
+                <h1 id="discoverHeading">Discover</h1>
+                <p class="discover-mood" id="discoverMood">Pure Comedy <span>· For the laughs</span></p>
+            </div>
+        </div>
+
+        <div class="discover-showcase">
+            <div class="discover-carousel-wrap">
+                <button class="discover-carousel-arrow is-previous" id="discoverPrevious" type="button" aria-label="Previous featured anime" disabled>
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div class="discover-carousel" id="discoverCarousel" role="group" aria-label="Anime with playable trailers">
+                    <div class="discover-carousel-status" id="discoverTrailerStatus" role="status" aria-live="polite" aria-label="Checking trailer availability">
+                        <span class="schedule-spinner" aria-hidden="true"><span></span><span></span><span></span></span>
+                    </div>
+                </div>
+                <button class="discover-carousel-arrow is-next" id="discoverNext" type="button" aria-label="Next featured anime" disabled>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="discover-feature" aria-live="polite">
+            <div class="discover-title-line">
+                <h2 id="discoverTitle">Finding your next favorite…</h2>
+                <div class="discover-meta" id="discoverMeta" aria-label="Anime information"></div>
+            </div>
+            <p class="discover-description" id="discoverDescription">Loading anime picks…</p>
+            <div class="discover-actions">
+                <button class="discover-watch" id="discoverWatch" type="button" disabled>
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> Watch
+                </button>
+                <button class="discover-details" id="discoverDetails" type="button" disabled>
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i> Details
+                </button>
+                <button class="discover-list" id="discoverAddToList" type="button" aria-label="Add to watch list" aria-pressed="false" title="Add to watch list" disabled>
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+                <span class="discover-list-status" id="discoverListStatus" aria-live="polite"></span>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div class="discover-trailer-verifier" id="discoverTrailerVerifier" aria-hidden="true"></div>
+
+<footer class="site-footer"><div class="site-footer-inner">
+    <div class="site-footer-top">
+        <div class="site-footer-brand-block"><a class="site-footer-brand" href="index.html"><span>Anime<span>Cosmic</span></span></a><p>Find your next favorite anime and make it a good watch night.</p></div>
+        <a class="site-footer-join" href="index.html"><span>Back to AnimeCosmic</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <nav class="site-footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a><a href="trending.html">Trending</a><a href="explore.html">Explore</a><a href="schedule.html">Schedule</a>
+    </nav>
+    <div class="site-footer-bottom"><span>© 2026 AnimeCosmic. All rights reserved.</span><span>Find your next favorite anime.</span></div>
+</div></footer>
+
+<script src="js/api.js"></script>
+<script src="js/mal-auth.js?v=20261122-auto-watchlist"></script>
+<script src="js/mal-watchlist-sync.js?v=20261122-auto-watchlist"></script>
+<script src="js/discover.js?v=20261122-mal-auto-watchlist"></script>
+<script src="../site-header.js?v=20261208-logo-transparent"></script>
+<script src="../site-footer.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208-logo-transparent">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#05080f">
+    <title>Weekly Airing Schedule | AnimeCosmic</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=20261210-schedule-title-wrap">
+    <link rel="stylesheet" href="../site-header.css?v=20261209-mobile-sidebar-clear">
+
+    <link rel="stylesheet" href="../site-footer.css">
+    <link rel="stylesheet" href="../site-background.css?v=20261207-appearance">
+    <link rel="stylesheet" href="/site-text.css?v=20261207-white-text">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+
+        <a href="index.html" class="logo" aria-label="AnimeCosmic home">Anime<span>Cosmic</span></a>
+
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="index.html#trending">Trending</a>
+            <a href="schedule.html" class="active" aria-current="page">Schedule</a>
+            <a href="index.html#latest">Latest</a>
+            <a href="index.html#popular">Popular</a>
+        </nav>
+
+        <a class="schedule-header-link" href="../voidanime_login/index.html">Join now</a>
+    </div>
+</header>
+
+<aside class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+    <div class="mobile-menu-header">
+        <strong>Menu</strong>
+        <button id="closeMenu" type="button" aria-label="Close menu">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+    <a href="index.html"><i class="fa-solid fa-house" aria-hidden="true"></i>Home</a>
+    <a href="index.html#trending"><i class="fa-solid fa-fire" aria-hidden="true"></i>Trending</a>
+    <a href="schedule.html" aria-current="page"><i class="fa-regular fa-calendar" aria-hidden="true"></i>Schedule</a>
+    <a href="index.html#latest"><i class="fa-solid fa-clock" aria-hidden="true"></i>Latest</a>
+    <a href="index.html#popular"><i class="fa-solid fa-star" aria-hidden="true"></i>Popular</a>
+</aside>
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<main class="container main-content schedule-page-main">
+    <section class="anime-section schedule-section" id="schedule" aria-labelledby="scheduleTitle">
+        <div class="section-header schedule-heading">
+            <div>
+                <span class="section-small">PLAN YOUR WATCHLIST</span>
+                <h1 id="scheduleTitle">Weekly Airing Schedule</h1>
+                <p class="schedule-subtitle" id="scheduleWeekLabel">Episodes airing this week</p>
+            </div>
+
+            <div class="schedule-clock" aria-live="off">
+                <span class="schedule-clock-label">YOUR LOCAL TIME</span>
+                <strong id="scheduleClock">--:--</strong>
+                <span id="scheduleTimezone">Loading timezone</span>
+            </div>
+        </div>
+
+        <div class="schedule-board">
+            <div class="schedule-week-toolbar">
+                <button class="schedule-week-control" id="schedulePreviousWeek" type="button" aria-label="Previous week">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button class="schedule-today-button" id="scheduleToday" type="button">This week</button>
+                <button class="schedule-week-control" id="scheduleNextWeek" type="button" aria-label="Next week">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="schedule-days" id="scheduleDays" role="group" aria-label="Choose a day"></div>
+
+            <div class="schedule-toolbar">
+                <div class="schedule-filters" role="group" aria-label="Schedule filter">
+                    <button class="schedule-filter is-active" type="button" data-schedule-filter="all" aria-pressed="true">All</button>
+                    <button class="schedule-filter" type="button" data-schedule-filter="upcoming" aria-pressed="false">Upcoming</button>
+                </div>
+                <span class="schedule-day-summary" id="scheduleDaySummary"></span>
+            </div>
+        </div>
+
+        <div class="schedule-list" id="scheduleList" aria-live="polite" aria-busy="true">
+            <div class="schedule-message"><span class="schedule-spinner" aria-hidden="true"><span></span><span></span><span></span></span>Loading airing schedule...</div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer-inner">
+        <div class="site-footer-top">
+            <div class="site-footer-brand-block">
+                <a class="site-footer-brand" href="index.html" aria-label="AnimeCosmic home">
+                    <span>Anime<span>Cosmic</span></span>
+                </a>
+                <p>Find your next favorite anime and make it a good watch night.</p>
+            </div>
+            <a class="site-footer-join" href="../voidanime_login/index.html">
+                <span>Join now</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <nav class="site-footer-links" aria-label="Footer navigation">
+            <a href="index.html">Home</a>
+            <a href="index.html#trending">Trending</a>
+            <a href="schedule.html" aria-current="page">Schedule</a>
+            <a href="index.html#latest">Latest</a>
+            <a href="index.html#popular">Popular</a>
+            <a href="../voidanime_dmca/DMCa.html">DMCA</a>
+            <a href="../voidanime_terms/terms.html">Terms</a>
+        </nav>
+
+        <div class="site-footer-bottom">
+            <span>© 2026 AnimeCosmic. All rights reserved.</span>
+            <span>Episode dates and times come from AniList.</span>
+        </div>
+    </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/anime-card-metadata.js"></script>
+<script src="js/schedule.js?v=20261210-hentai-genre-filter"></script>
+<script src="../site-header.js?v=20261208-logo-transparent"></script>
+
+    <script src="../site-footer.js"></script>
+</body>
+</html>

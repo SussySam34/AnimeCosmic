@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "include": [
+    "/catalog-meta/*",
+    "/api/mal/*",
+    "/api/anilist/*",
+    "/api/w2g/*",
+    "/api/room/*"
+  ],
+  "exclude": []
+}
