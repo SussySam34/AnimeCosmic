@@ -4,10 +4,19 @@ const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{1,120}$/;
 const MAX_CHAT_HISTORY = 100;
 const MAX_MESSAGE_LENGTH = 400;
 const MAX_GIF_URL_LENGTH = 600;
+const MAX_GIF_DATA_LENGTH = 900000;
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:gif|webp|png|jpeg|jpg);base64,[A-Za-z0-9+/=]+$/i;
 
 function sanitizeGifUrl(raw) {
-    const trimmed = String(raw || "").trim().slice(0, MAX_GIF_URL_LENGTH);
+    const trimmed = String(raw || "").trim();
     if (!trimmed) return "";
+    if (trimmed.startsWith("data:")) {
+        if (trimmed.length <= MAX_GIF_DATA_LENGTH && SAFE_DATA_IMAGE_RE.test(trimmed)) {
+            return trimmed;
+        }
+        return "";
+    }
+    if (trimmed.length > MAX_GIF_URL_LENGTH) return "";
     try {
         const parsed = new URL(trimmed);
         if (parsed.protocol === "https:" || parsed.protocol === "http:") {

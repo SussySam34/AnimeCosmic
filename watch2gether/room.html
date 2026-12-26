@@ -1136,13 +1136,10 @@
                 <div class="rm-chat-messages" id="chatMessages">
                     <div class="rm-chat-divider" id="chatDivider">Room started just now</div>
                 </div>
-                <form class="rm-gif-bar" id="gifForm" autocomplete="off" hidden>
-                    <input class="rm-input" id="gifUrlInput" type="url" maxlength="600" placeholder="Paste direct GIF URL...">
-                    <button class="rm-btn rm-btn-primary" type="submit">Post</button>
-                </form>
+                <input id="gifFileInput" type="file" accept="image/gif,image/webp,image/png,image/jpeg" hidden>
                 <form class="rm-chat-form" id="chatForm" autocomplete="off">
-                    <button class="rm-btn rm-gif-toggle" id="gifToggleBtn" type="button" title="Send a GIF" aria-expanded="false">GIF</button>
-                    <input class="rm-input" id="chatInput" type="text" maxlength="400" placeholder="Send a message or GIF link...">
+                    <button class="rm-btn rm-gif-toggle" id="gifToggleBtn" type="button" title="Upload a GIF or image">GIF</button>
+                    <input class="rm-input" id="chatInput" type="text" maxlength="400" placeholder="Message or paste a GIF...">
                     <button class="rm-btn rm-btn-primary" type="submit">Send</button>
                 </form>
             </aside>
@@ -1853,9 +1850,20 @@
             }
         } catch {}
 
+        const MAX_CHAT_IMAGE_BYTES = 650 * 1024;
+        const MAX_CHAT_DATA_LENGTH = 900000;
+        const SAFE_DATA_IMAGE_RE = /^data:image\/(?:gif|webp|png|jpeg|jpg);base64,[A-Za-z0-9+/=]+$/i;
+
         function sanitizeChatGifUrl(raw) {
-            const trimmed = String(raw || "").trim().slice(0, 600);
+            const trimmed = String(raw || "").trim();
             if (!trimmed) return "";
+            if (trimmed.startsWith("data:")) {
+                if (trimmed.length <= MAX_CHAT_DATA_LENGTH && SAFE_DATA_IMAGE_RE.test(trimmed)) {
+                    return trimmed;
+                }
+                return "";
+            }
+            if (trimmed.length > 600) return "";
             try {
                 const parsed = new URL(trimmed);
                 if (parsed.protocol === "https:" || parsed.protocol === "http:") {
@@ -1867,7 +1875,7 @@
 
         function isDirectGifLink(raw) {
             const safe = sanitizeChatGifUrl(raw);
-            if (!safe) return false;
+            if (!safe || safe.startsWith("data:")) return false;
             try {
                 const parsed = new URL(safe);
                 return /\.(gif|webp)(\?.*)?$/i.test(parsed.pathname + parsed.search);
@@ -1898,24 +1906,56 @@
             }
         }
 
-        const gifToggleBtn = $("#gifToggleBtn");
-        const gifForm = $("#gifForm");
-        const gifUrlInput = $("#gifUrlInput");
-        if (gifToggleBtn && gifForm && gifUrlInput) {
-            gifToggleBtn.addEventListener("click", () => {
-                const nextHidden = !gifForm.hidden;
-                gifForm.hidden = nextHidden;
-                gifToggleBtn.setAttribute("aria-expanded", String(!nextHidden));
-                if (!nextHidden) gifUrlInput.focus();
+        function sendChatImageFile(file) {
+            if (!file) return;
+            if (!/^image\/(?:gif|webp|png|jpeg|jpg)$/i.test(file.type || "")) {
+                if (typeof showToast === "function") showToast("Pick a GIF, WebP, PNG, or JPG file.");
+                return;
+            }
+            if (file.size > MAX_CHAT_IMAGE_BYTES) {
+                if (typeof showToast === "function") showToast("GIF is too large (max ~650 KB).");
+                return;
+            }
+            const reader = new FileReader();
+            reader.addEventListener("load", () => {
+                const dataUrl = typeof reader.result === "string" ? reader.result : "";
+                if (!sanitizeChatGifUrl(dataUrl)) {
+                    if (typeof showToast === "function") showToast("Could not send that GIF.");
+                    return;
+                }
+                sendChatPayload("", dataUrl);
             });
-            gifForm.addEventListener("submit", (event) => {
-                event.preventDefault();
-                const safe = sanitizeChatGifUrl(gifUrlInput.value);
-                if (!safe) return;
-                sendChatPayload("", safe);
-                gifUrlInput.value = "";
-                gifForm.hidden = true;
-                gifToggleBtn.setAttribute("aria-expanded", "false");
+            reader.readAsDataURL(file);
+        }
+
+        const gifToggleBtn = $("#gifToggleBtn");
+        const gifFileInput = $("#gifFileInput");
+        if (gifToggleBtn && gifFileInput) {
+            gifToggleBtn.addEventListener("click", () => {
+                gifFileInput.click();
+            });
+            gifFileInput.addEventListener("change", () => {
+                const file = gifFileInput.files && gifFileInput.files[0];
+                gifFileInput.value = "";
+                if (file) sendChatImageFile(file);
+            });
+        }
+
+        const chatInputEl = $("#chatInput");
+        if (chatInputEl) {
+            chatInputEl.addEventListener("paste", (event) => {
+                const items = event.clipboardData?.items;
+                if (!items) return;
+                for (const item of items) {
+                    if (item.type && item.type.startsWith("image/")) {
+                        const file = item.getAsFile();
+                        if (file) {
+                            event.preventDefault();
+                            sendChatImageFile(file);
+                            return;
+                        }
+                    }
+                }
             });
         }
 
