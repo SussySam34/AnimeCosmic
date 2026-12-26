@@ -46,7 +46,11 @@ await rm(path.join(outputDirectory, "assets", "sample-test-wallpaper.jpg"), { fo
 // Publish the watch page at /watch while keeping its existing source file in
 // videotest1 so legacy links and the prototype folder remain available.
 const watchPageSource = await readFile(path.join(projectRoot, "videotest1", "watch.html"), "utf8");
-const rootWatchPage = watchPageSource.replace(/<head>/i, '<head>\n    <base href="/">');
+// Watch URLs are nested (/watch/<id>/<episode>), so resolve shared assets
+// from the site root rather than treating the watch URL as a directory.
+const rootWatchPage = watchPageSource
+    .replace(/<head>/i, '<head>\n    <base href="/">')
+    .replace(/\.\.\/site-(?=header\.js|background\.css)/g, "/site-");
 await writeFile(path.join(outputDirectory, "watch.html"), rootWatchPage, "utf8");
 
 for (const controlFile of ["_routes.json", "_redirects"]) {
