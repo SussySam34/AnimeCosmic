@@ -444,6 +444,51 @@
     <link rel="stylesheet" href="../site-footer.css">
     <link rel="stylesheet" href="../site-background.css?v=20261207-appearance">
     <link rel="stylesheet" href="/site-text.css?v=20261207-white-text">
+    <script>
+        if (new URLSearchParams(window.location.search).get("embed") === "1") {
+            document.documentElement.classList.add("embed-mode");
+        }
+    </script>
+    <style>
+        html.embed-mode,
+        html.embed-mode body {
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            background: #000 !important;
+            background-image: none !important;
+        }
+        html.embed-mode .site-header,
+        html.embed-mode .site-global-header,
+        html.embed-mode .site-side-rail,
+        html.embed-mode .site-footer,
+        html.embed-mode footer,
+        html.embed-mode .breadcrumbs,
+        html.embed-mode .player-actions,
+        html.embed-mode .player-toolbar,
+        html.embed-mode .source-picker,
+        html.embed-mode aside {
+            display: none !important;
+        }
+        html.embed-mode .player-frame {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 99999 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #000 !important;
+        }
+        html.embed-mode .player-frame iframe {
+            width: 100% !important;
+            height: 100% !important;
+            border: 0 !important;
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -2166,6 +2211,31 @@
             updateLanguageButtons();
             loadSelectedPlaybackSource();
         }
+
+        function findChoiceKeyByLabel(language, serverLabel) {
+            const raw = String(serverLabel || "").trim().toLowerCase();
+            if (!raw || raw === "auto") return "auto";
+            const episodeNumber = episodes[currentEpisode]?.number;
+            if (!episodeNumber) return "auto";
+            const candidates = getPlaybackCandidates(episodeNumber, language);
+            const normalized = raw.replace(/\s*·\s*mal$/i, "").trim();
+            const exact = candidates.find((c) => getPlaybackChoiceLabel(c).trim().toLowerCase() === raw);
+            if (exact) return getPlaybackChoiceKey(exact);
+            const fuzzy = candidates.find((c) => {
+                const lbl = getPlaybackChoiceLabel(c).trim().toLowerCase().replace(/\s*·\s*mal$/i, "").trim();
+                return lbl === normalized || lbl.includes(normalized) || normalized.includes(lbl);
+            });
+            return fuzzy ? getPlaybackChoiceKey(fuzzy) : "auto";
+        }
+
+        window.addEventListener("message", (event) => {
+            if (window.location.protocol !== "file:" && event.origin !== window.location.origin) return;
+            const data = event.data;
+            if (!data || data.type !== "animecosmic-room-select-server") return;
+            const lang = data.language === "dub" ? "dub" : "sub";
+            const choiceKey = findChoiceKeyByLabel(lang, data.serverLabel);
+            selectPlaybackChoice(lang, choiceKey);
+        });
 
         function buildVideoPlayerFrame(url = "about:blank") {
             const frame = document.createElement("iframe");

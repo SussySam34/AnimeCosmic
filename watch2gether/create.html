@@ -503,7 +503,6 @@
 
         .w2g-poster-frame {
             width: 100%;
-            aspect-ratio: 16 / 9;
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid var(--w2g-line);
@@ -515,8 +514,9 @@
 
         .w2g-poster-frame img {
             width: 100%;
-            height: 100%;
-            object-fit: cover;
+            height: auto;
+            max-height: 420px;
+            object-fit: contain;
             display: block;
         }
 

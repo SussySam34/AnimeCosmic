@@ -184,18 +184,24 @@
         }
 
         .rm-live-overlay {
-            position: relative;
-            z-index: 2;
-            display: grid;
-            gap: 12px;
-            justify-items: center;
-            text-align: center;
-            padding: 24px;
-            border-radius: 14px;
-            border: 1px solid var(--rm-line);
-            background: rgba(12, 12, 14, 0.68);
-            backdrop-filter: blur(18px);
-            width: min(440px, calc(100% - 32px));
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            border-radius: inherit;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .rm-live-iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #000;
         }
 
         .rm-live-overlay[hidden],
@@ -915,13 +921,7 @@
                     </div>
 
                     <div class="rm-live-overlay" id="liveOverlay" hidden>
-                        <span class="rm-live-badge"><span class="rm-live-dot"></span> Live</span>
-                        <h3 id="liveEpisodeTitle" style="margin:0; font:800 18px 'Manrope',sans-serif;">Episode 1</h3>
-                        <p style="margin:0; font-size:12px; color:rgba(255,255,255,0.72);">Room playback is live. Jump to the watch page player or open your Watch2Gether room for cross-device sync.</p>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-                            <a class="rm-btn rm-btn-primary" id="liveWatchBtn" href="/home/index.html"><i class="fa-solid fa-play"></i><span>Open Player</span></a>
-                            <a class="rm-btn" id="liveW2gBtn" href="https://w2g.tv" target="_blank" rel="noopener noreferrer" hidden><i class="fa-solid fa-up-right-from-square"></i><span>Open w2g.tv Room</span></a>
-                        </div>
+                        <iframe id="roomVideoPlayer" class="rm-live-iframe" title="Watch2Gether video player" src="about:blank" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
                     </div>
                 </section>
 
@@ -1139,11 +1139,13 @@
         $("#roomShareAnchor").textContent = shortRoomUrl;
         $("#roomShareAnchor").href = shortRoomUrl;
         $("#goToWatchBtn").href = safeReturnUrl;
-        $("#liveWatchBtn").href = safeReturnUrl;
+        const liveWatchBtn = $("#liveWatchBtn");
+        if (liveWatchBtn) liveWatchBtn.href = safeReturnUrl;
 
-        if (safeW2gUrl) {
-            $("#liveW2gBtn").hidden = false;
-            $("#liveW2gBtn").href = safeW2gUrl;
+        const liveW2gBtn = $("#liveW2gBtn");
+        if (liveW2gBtn && safeW2gUrl) {
+            liveW2gBtn.hidden = false;
+            liveW2gBtn.href = safeW2gUrl;
         }
 
         if (poster) {
@@ -1215,6 +1217,7 @@
                     selectedSource = lang;
                     selectedServer = label;
                     updateStatusUI();
+                    sendRoomServerToPlayer();
                     sendRoomStatePatch({ lang, server: label });
                     showToast(`Selected ${label} (${lang.toUpperCase()})`);
                 };
@@ -1231,6 +1234,58 @@
             }
         }
 
+        let currentRoomEmbedUrl = "";
+
+        function getRoomPlayerUrl() {
+            const basePath = window.location.protocol === "file:"
+                ? new URL("../videotest1/watch.html", window.location.href)
+                : new URL("/watch", window.location.origin);
+            if (animeId) basePath.searchParams.set("id", animeId);
+            if (animeIdSource) basePath.searchParams.set("idSource", animeIdSource);
+            if (animeTitle) basePath.searchParams.set("title", animeTitle);
+            basePath.searchParams.set("episode", String(Math.max(1, Number(selectedEpisode) || 1)));
+            basePath.searchParams.set("lang", selectedSource === "dub" ? "dub" : "sub");
+            basePath.searchParams.set("server", selectedServer || "Auto");
+            basePath.searchParams.set("embed", "1");
+            return basePath.toString();
+        }
+
+        function sendRoomServerToPlayer() {
+            const frame = $("#roomVideoPlayer");
+            if (!frame || !isLive) return;
+            try {
+                const targetOrigin = window.location.protocol === "file:" ? "*" : window.location.origin;
+                frame.contentWindow?.postMessage({
+                    type: "animecosmic-room-select-server",
+                    language: selectedSource === "dub" ? "dub" : "sub",
+                    serverLabel: selectedServer || "Auto"
+                }, targetOrigin);
+            } catch {}
+        }
+
+        function syncRoomVideoPlayer() {
+            const oldFrame = $("#roomVideoPlayer");
+            if (!oldFrame) return;
+            const nextKey = isLive
+                ? `${animeId}|${animeIdSource}|${selectedEpisode}|${selectedSource}`
+                : "about:blank";
+            if (nextKey === currentRoomEmbedUrl) return;
+            currentRoomEmbedUrl = nextKey;
+            const frame = document.createElement("iframe");
+            frame.id = "roomVideoPlayer";
+            frame.className = "rm-live-iframe";
+            frame.title = `${animeTitle} — Episode ${selectedEpisode}`;
+            frame.allow = "autoplay; fullscreen; picture-in-picture";
+            frame.allowFullscreen = true;
+            if (isLive) {
+                frame.addEventListener("load", () => sendRoomServerToPlayer(), { once: true });
+                frame.src = getRoomPlayerUrl();
+            } else {
+                frame.src = "about:blank";
+            }
+            oldFrame.replaceWith(frame);
+        }
+
         function updateStatusUI() {
             const statusWord = isLive ? "live" : "waiting";
             $("#roomStatusText").textContent = statusWord;
@@ -1238,7 +1293,8 @@
             $("#metaEpisodeText").textContent = `${selectedEpisode} / ${totalEpisodes} EPS`;
             $("#metaTypeText").textContent = selectedSource.toUpperCase();
             $("#serverEpisodeLabel").textContent = `Episode ${selectedEpisode}`;
-            $("#liveEpisodeTitle").textContent = `${animeTitle} — Episode ${selectedEpisode} (${selectedSource.toUpperCase()})`;
+            const liveTitleEl = $("#liveEpisodeTitle");
+            if (liveTitleEl) liveTitleEl.textContent = `${animeTitle} — Episode ${selectedEpisode} (${selectedSource.toUpperCase()})`;
             $("#segSubBtn").classList.toggle("is-active", selectedSource === "sub");
             $("#segDubBtn").classList.toggle("is-active", selectedSource === "dub");
             $("#waitingCard").hidden = isLive;
@@ -1246,6 +1302,7 @@
             $("#startLiveBtn").innerHTML = isLive
                 ? '<i class="fa-solid fa-stop"></i><span>Stop Live</span>'
                 : '<i class="fa-solid fa-play"></i><span>Start Live</span>';
+            syncRoomVideoPlayer();
 
             renderServerRow("#subServerChips", subServers, "sub");
             renderServerRow("#dubServerChips", dubServers, "dub");
