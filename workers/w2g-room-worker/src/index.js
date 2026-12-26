@@ -3,6 +3,19 @@ import { DurableObject } from "cloudflare:workers";
 const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{1,120}$/;
 const MAX_CHAT_HISTORY = 100;
 const MAX_MESSAGE_LENGTH = 400;
+const MAX_GIF_URL_LENGTH = 600;
+
+function sanitizeGifUrl(raw) {
+    const trimmed = String(raw || "").trim().slice(0, MAX_GIF_URL_LENGTH);
+    if (!trimmed) return "";
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            return parsed.toString();
+        }
+    } catch {}
+    return "";
+}
 
 function corsHeaders(request) {
     const origin = request.headers.get("Origin") || "*";
@@ -63,13 +76,21 @@ export class WatchPartyRoom extends DurableObject {
                     author TEXT NOT NULL,
                     text TEXT NOT NULL,
                     time TEXT NOT NULL,
-                    created_at INTEGER NOT NULL
+                    created_at INTEGER NOT NULL,
+                    kind TEXT NOT NULL DEFAULT 'chat',
+                    gif TEXT NOT NULL DEFAULT ''
                 );
                 CREATE TABLE IF NOT EXISTS room_state (
                     key TEXT PRIMARY KEY,
                     value TEXT NOT NULL
                 );
             `);
+            try {
+                this.ctx.storage.sql.exec("ALTER TABLE messages ADD COLUMN kind TEXT NOT NULL DEFAULT 'chat'");
+            } catch {}
+            try {
+                this.ctx.storage.sql.exec("ALTER TABLE messages ADD COLUMN gif TEXT NOT NULL DEFAULT ''");
+            } catch {}
         });
     }
 
@@ -96,7 +117,7 @@ export class WatchPartyRoom extends DurableObject {
 
     readMessages() {
         return this.ctx.storage.sql
-            .exec("SELECT author, text, time FROM messages ORDER BY id DESC LIMIT ?", MAX_CHAT_HISTORY)
+            .exec("SELECT author, text, time, kind, gif FROM messages ORDER BY id DESC LIMIT ?", MAX_CHAT_HISTORY)
             .toArray()
             .reverse();
     }
@@ -105,20 +126,51 @@ export class WatchPartyRoom extends DurableObject {
         const author = String(msg.author || "Guest").trim().slice(0, 40) || "Guest";
         const text = String(msg.text || "").trim().slice(0, MAX_MESSAGE_LENGTH);
         const time = String(msg.time || "").trim().slice(0, 20);
-        if (!text) return null;
+        const kind = msg.kind === "system" ? "system" : "chat";
+        const gif = kind === "system" ? "" : sanitizeGifUrl(msg.gif);
+        if (!text && !gif) return null;
 
         this.ctx.storage.sql.exec(
-            "INSERT INTO messages (author, text, time, created_at) VALUES (?, ?, ?, ?)",
+            "INSERT INTO messages (author, text, time, created_at, kind, gif) VALUES (?, ?, ?, ?, ?, ?)",
             author,
             text,
             time,
-            Date.now()
+            Date.now(),
+            kind,
+            gif
         );
         this.ctx.storage.sql.exec(
             "DELETE FROM messages WHERE id NOT IN (SELECT id FROM messages ORDER BY id DESC LIMIT ?)",
             MAX_CHAT_HISTORY
         );
-        return { author, text, time };
+        return { author, text, time, kind, gif };
+    }
+
+    announceSystem(author, text, time = "") {
+        const saved = this.saveMessage({ author, text, time, kind: "system" });
+        if (saved) {
+            this.broadcast({ type: "chat", message: saved });
+        }
+    }
+
+    handleSocketDisconnect(ws) {
+        let meta = null;
+        try {
+            meta = ws.deserializeAttachment();
+        } catch {}
+        if (meta?.announced && meta?.name) {
+            try {
+                ws.serializeAttachment({ ...meta, announced: false });
+            } catch {}
+            const label = meta.isHost && meta.name.toLowerCase() !== "host" && !meta.name.toLowerCase().endsWith("(host)")
+                ? `${meta.name} (Host)`
+                : meta.name;
+            this.announceSystem(label, `${label} left the room`);
+        }
+        try {
+            ws.close();
+        } catch {}
+        this.broadcastPresence();
     }
 
     broadcast(payload, excludeWs = null) {
@@ -194,8 +246,28 @@ export class WatchPartyRoom extends DurableObject {
         }
         if (!data || typeof data !== "object") return;
 
+        if (data.type === "join") {
+            const name = String(data.name || "Guest").trim().slice(0, 40) || "Guest";
+            const isHost = Boolean(data.isHost);
+            let prev = null;
+            try {
+                prev = ws.deserializeAttachment();
+            } catch {}
+            try {
+                ws.serializeAttachment({ name, isHost, announced: true });
+            } catch {}
+            if (!prev?.announced) {
+                const time = String(data.time || "").trim().slice(0, 20);
+                const label = isHost && name.toLowerCase() !== "host" && !name.toLowerCase().endsWith("(host)")
+                    ? `${name} (Host)`
+                    : name;
+                this.announceSystem(label, `${label} joined the room`, time);
+            }
+            return;
+        }
+
         if (data.type === "chat" && data.message) {
-            const saved = this.saveMessage(data.message);
+            const saved = this.saveMessage({ ...data.message, kind: "chat" });
             if (saved) {
                 this.broadcast({ type: "chat", message: saved });
             }
@@ -209,17 +281,11 @@ export class WatchPartyRoom extends DurableObject {
     }
 
     async webSocketClose(ws) {
-        try {
-            ws.close();
-        } catch {}
-        this.broadcastPresence();
+        this.handleSocketDisconnect(ws);
     }
 
     async webSocketError(ws) {
-        try {
-            ws.close();
-        } catch {}
-        this.broadcastPresence();
+        this.handleSocketDisconnect(ws);
     }
 }
 

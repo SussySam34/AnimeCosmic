@@ -707,6 +707,20 @@
             margin: 4px 0 8px;
         }
 
+        .rm-msg-system {
+            align-self: center;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.3;
+            color: rgba(255, 255, 255, 0.72);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            padding: 4px 11px;
+            max-width: 92%;
+            word-break: break-word;
+        }
+
         .rm-msg {
             padding: 8px 11px;
             border-radius: 10px;
@@ -735,6 +749,50 @@
             font-size: 13px;
             line-height: 1.45;
             color: rgba(255, 255, 255, 0.92);
+        }
+
+        .rm-msg-gif {
+            display: block;
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 8px;
+            margin-top: 4px;
+            object-fit: cover;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .rm-gif-bar {
+            padding: 8px 12px;
+            border-top: 1px solid var(--rm-line);
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(22px) saturate(145%);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .rm-gif-bar[hidden] {
+            display: none;
+        }
+
+        .rm-gif-bar .rm-input {
+            flex: 1;
+            height: 34px;
+            font-size: 12px;
+        }
+
+        .rm-gif-bar .rm-btn {
+            min-height: 34px;
+            padding: 0 12px;
+            font-size: 12px;
+        }
+
+        .rm-gif-toggle {
+            min-height: 38px;
+            padding: 0 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
         }
 
         .rm-chat-form {
@@ -1078,8 +1136,13 @@
                 <div class="rm-chat-messages" id="chatMessages">
                     <div class="rm-chat-divider" id="chatDivider">Room started just now</div>
                 </div>
+                <form class="rm-gif-bar" id="gifForm" autocomplete="off" hidden>
+                    <input class="rm-input" id="gifUrlInput" type="url" maxlength="600" placeholder="Paste direct GIF URL...">
+                    <button class="rm-btn rm-btn-primary" type="submit">Post</button>
+                </form>
                 <form class="rm-chat-form" id="chatForm" autocomplete="off">
-                    <input class="rm-input" id="chatInput" type="text" maxlength="400" placeholder="Send a message...">
+                    <button class="rm-btn rm-gif-toggle" id="gifToggleBtn" type="button" title="Send a GIF" aria-expanded="false">GIF</button>
+                    <input class="rm-input" id="chatInput" type="text" maxlength="400" placeholder="Send a message or GIF link...">
                     <button class="rm-btn rm-btn-primary" type="submit">Send</button>
                 </form>
             </aside>
@@ -1113,7 +1176,7 @@
         let roomName = (params.get("roomName") || savedMeta?.roomName || animeTitle).trim();
         let hostName = (params.get("host") || "Host").trim();
         let chatUserName = isRoomHost ? hostName : "Guest";
-        (async function loadMalChatName() {
+        const malNameReady = (async function loadMalChatName() {
             try {
                 const localProfile = JSON.parse(localStorage.getItem("voidanime-profile") || "null");
                 const localName = typeof localProfile?.name === "string" ? localProfile.name.trim() : "";
@@ -1135,6 +1198,7 @@
                         const sub = $("#roomSub");
                         if (sub) sub.textContent = `${hostName} • Just now • ${isLive ? "Live" : "Waiting"}`;
                     }
+                    if (typeof sendJoinAnnouncement === "function") sendJoinAnnouncement();
                 }
             } catch {}
         })();
@@ -1571,6 +1635,21 @@
 
         function appendChatMessage(msg, persist = true) {
             const box = $("#chatMessages");
+            if (msg?.kind === "system") {
+                const sys = document.createElement("div");
+                sys.className = "rm-msg-system";
+                sys.textContent = escapeText(msg.text || "");
+                box.appendChild(sys);
+                box.scrollTop = box.scrollHeight;
+                if (persist) {
+                    try {
+                        const existing = JSON.parse(sessionStorage.getItem(chatStorageKey) || "[]");
+                        existing.push(msg);
+                        sessionStorage.setItem(chatStorageKey, JSON.stringify(existing.slice(-100)));
+                    } catch {}
+                }
+                return;
+            }
             const item = document.createElement("div");
             item.className = "rm-msg";
 
@@ -1587,12 +1666,24 @@
             meta.appendChild(author);
             meta.appendChild(time);
 
-            const body = document.createElement("div");
-            body.className = "rm-msg-text";
-            body.textContent = escapeText(msg.text || "");
-
             item.appendChild(meta);
-            item.appendChild(body);
+            const msgText = escapeText(msg.text || "").trim();
+            if (msgText) {
+                const body = document.createElement("div");
+                body.className = "rm-msg-text";
+                body.textContent = msgText;
+                item.appendChild(body);
+            }
+            const safeGif = sanitizeChatGifUrl(msg.gif);
+            if (safeGif) {
+                const gifImg = document.createElement("img");
+                gifImg.className = "rm-msg-gif";
+                gifImg.src = safeGif;
+                gifImg.alt = "GIF";
+                gifImg.loading = "lazy";
+                gifImg.referrerPolicy = "no-referrer";
+                item.appendChild(gifImg);
+            }
             box.appendChild(item);
             box.scrollTop = box.scrollHeight;
 
@@ -1676,6 +1767,19 @@
             }
         }
 
+        function sendJoinAnnouncement() {
+            if (!roomSocket || roomSocket.readyState !== WebSocket.OPEN) return;
+            try {
+                const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                roomSocket.send(JSON.stringify({
+                    type: "join",
+                    name: chatUserName || "Guest",
+                    isHost: Boolean(isRoomHost),
+                    time
+                }));
+            } catch {}
+        }
+
         function connectRoomWebSocket() {
             if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
             const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -1687,9 +1791,16 @@
                 return;
             }
 
-            roomSocket.addEventListener("open", () => {
+            roomSocket.addEventListener("open", async () => {
                 socketConnected = true;
                 reconnectDelayMs = 1500;
+                try {
+                    await Promise.race([
+                        malNameReady,
+                        new Promise((resolve) => setTimeout(resolve, 600))
+                    ]);
+                } catch {}
+                sendJoinAnnouncement();
             });
 
             roomSocket.addEventListener("message", (event) => {
@@ -1742,17 +1853,40 @@
             }
         } catch {}
 
-        $("#chatForm").addEventListener("submit", (event) => {
-            event.preventDefault();
-            const input = $("#chatInput");
-            const text = input.value.trim();
-            if (!text) return;
+        function sanitizeChatGifUrl(raw) {
+            const trimmed = String(raw || "").trim().slice(0, 600);
+            if (!trimmed) return "";
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+                    return parsed.toString();
+                }
+            } catch {}
+            return "";
+        }
+
+        function isDirectGifLink(raw) {
+            const safe = sanitizeChatGifUrl(raw);
+            if (!safe) return false;
+            try {
+                const parsed = new URL(safe);
+                return /\.(gif|webp)(\?.*)?$/i.test(parsed.pathname + parsed.search);
+            } catch {
+                return false;
+            }
+        }
+
+        function sendChatPayload(text, gifUrl = "") {
+            const cleanText = String(text || "").trim();
+            const cleanGif = sanitizeChatGifUrl(gifUrl);
+            if (!cleanText && !cleanGif) return;
             const now = new Date();
             const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
             const message = {
                 author: chatUserName,
                 isHost: chatUserName.toLowerCase() === hostName.toLowerCase(),
-                text,
+                text: cleanText,
+                gif: cleanGif,
                 time: timeStr
             };
 
@@ -1761,6 +1895,39 @@
             } else {
                 appendChatMessage(message, true);
                 chatChannel?.postMessage({ type: "chat", message });
+            }
+        }
+
+        const gifToggleBtn = $("#gifToggleBtn");
+        const gifForm = $("#gifForm");
+        const gifUrlInput = $("#gifUrlInput");
+        if (gifToggleBtn && gifForm && gifUrlInput) {
+            gifToggleBtn.addEventListener("click", () => {
+                const nextHidden = !gifForm.hidden;
+                gifForm.hidden = nextHidden;
+                gifToggleBtn.setAttribute("aria-expanded", String(!nextHidden));
+                if (!nextHidden) gifUrlInput.focus();
+            });
+            gifForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const safe = sanitizeChatGifUrl(gifUrlInput.value);
+                if (!safe) return;
+                sendChatPayload("", safe);
+                gifUrlInput.value = "";
+                gifForm.hidden = true;
+                gifToggleBtn.setAttribute("aria-expanded", "false");
+            });
+        }
+
+        $("#chatForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const input = $("#chatInput");
+            const text = input.value.trim();
+            if (!text) return;
+            if (isDirectGifLink(text)) {
+                sendChatPayload("", text);
+            } else {
+                sendChatPayload(text, "");
             }
             input.value = "";
         });
