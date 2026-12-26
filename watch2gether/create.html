@@ -959,6 +959,7 @@
             };
             try {
                 localStorage.setItem("animecosmic_w2g_meta_" + roomId, JSON.stringify(roomMeta));
+                localStorage.setItem("animecosmic_w2g_host_" + roomId, "1");
             } catch {}
 
             // Best-effort seed into the Durable Object room (no-op if W2G_ROOM is not bound yet)

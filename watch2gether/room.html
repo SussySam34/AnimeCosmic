@@ -781,18 +781,64 @@
             transform: translate(-50%, 0);
         }
 
+        body.is-guest .rm-player-actions,
+        body.is-guest .rm-meta-card,
+        body.is-guest .rm-servers,
+        body.is-guest .rm-controls {
+            display: none !important;
+        }
+
         @media (max-width: 980px) {
             .rm-layout {
-                grid-template-columns: 1fr;
+                display: flex;
+                flex-direction: column;
             }
+            .rm-main {
+                display: contents;
+            }
+            .rm-stage { order: 1; }
+            .rm-player-actions { order: 2; }
             .rm-chat {
+                order: 3;
                 position: static;
-                height: 440px;
-                min-height: 360px;
+                height: 380px;
+                min-height: 300px;
             }
+            .rm-meta-card { order: 4; }
+            .rm-servers { order: 5; }
+            .rm-controls { order: 6; }
+            .rm-anime-card { order: 7; }
         }
 
         @media (max-width: 600px) {
+            .rm-stage {
+                aspect-ratio: 16 / 9 !important;
+                min-height: 0 !important;
+                border-radius: 10px;
+            }
+            .rm-stage:has(#waitingCard:not([hidden])) {
+                aspect-ratio: auto !important;
+                padding: 14px;
+            }
+            .rm-waiting-card {
+                width: 100%;
+                padding: 16px 14px;
+                gap: 6px;
+            }
+            .rm-host-avatar-lg {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+            }
+            .rm-player-actions {
+                min-height: 0;
+                padding: 6px 8px;
+                gap: 4px 10px;
+                border-radius: 10px;
+            }
+            .rm-player-action-group {
+                gap: 4px 10px;
+            }
             .rm-anime-card {
                 flex-direction: column;
             }
@@ -1048,24 +1094,30 @@
     <script>
         const params = new URLSearchParams(window.location.search);
         const pathParts = window.location.pathname.split("/").filter(Boolean);
-        const roomId = (pathParts[0] === "watch2gether" && pathParts[1] && pathParts[1] !== "create" && !pathParts[1].endsWith(".html"))
-            ? decodeURIComponent(pathParts[1])
-            : (params.get("r") || params.get("room") || "room");
+        const pathRoomId = (pathParts[0] === "watch2gether" && pathParts[1] === "room" && pathParts[2])
+            ? decodeURIComponent(pathParts[2])
+            : (pathParts[0] === "watch2gether" && pathParts[1] && pathParts[1] !== "create" && pathParts[1] !== "room" && !pathParts[1].endsWith(".html"))
+                ? decodeURIComponent(pathParts[1])
+                : "";
+        const roomId = params.get("r") || params.get("room") || pathRoomId || "room";
 
         let savedMeta = null;
+        let isRoomHost = false;
         try {
             savedMeta = JSON.parse(localStorage.getItem("animecosmic_w2g_meta_" + roomId) || "null");
+            isRoomHost = localStorage.getItem("animecosmic_w2g_host_" + roomId) === "1" || Boolean(savedMeta);
         } catch {}
+        document.body.classList.toggle("is-guest", !isRoomHost);
 
         let animeTitle = (params.get("title") || savedMeta?.title || "Anime Watch Party").trim();
         let roomName = (params.get("roomName") || savedMeta?.roomName || animeTitle).trim();
         let hostName = (params.get("host") || "Host").trim();
-        let chatUserName = hostName;
+        let chatUserName = isRoomHost ? hostName : "Guest";
         (async function loadMalChatName() {
             try {
                 const localProfile = JSON.parse(localStorage.getItem("voidanime-profile") || "null");
                 const localName = typeof localProfile?.name === "string" ? localProfile.name.trim() : "";
-                if (localName && !params.get("host")) {
+                if (localName && (!isRoomHost || !params.get("host"))) {
                     chatUserName = localName;
                 }
             } catch {}
@@ -1076,7 +1128,7 @@
                 const malName = typeof payload?.name === "string" ? payload.name.trim() : "";
                 if (malName) {
                     chatUserName = malName;
-                    if (!params.get("host")) {
+                    if (isRoomHost && !params.get("host")) {
                         hostName = malName;
                         const waitHost = $("#waitingHostName");
                         if (waitHost) waitHost.textContent = hostName;
