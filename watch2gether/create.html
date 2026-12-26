@@ -976,7 +976,7 @@
 
             const target = window.location.protocol === "file:"
                 ? new URL("./room.html", window.location.href)
-                : new URL("/watch2gether/room.html", window.location.origin);
+                : new URL("/watch2gether/room", window.location.origin);
 
             target.searchParams.set("r", roomId);
             if (paramId && paramIdSource === "anilist") target.searchParams.set("id", paramId);

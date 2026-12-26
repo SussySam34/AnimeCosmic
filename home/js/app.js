@@ -628,19 +628,40 @@ function renderHero(anime, spotlightIndex = 0, direction = "next") {
     }
 
 
-    setHeroArtwork(anime);
+    if (anime.tmdbBackdropImage) {
+        setHeroArtwork(anime);
+    } else if (tmdbBackdropDisabled) {
+        setHeroArtwork(anime);
+    } else {
+        requestTmdbBackdrop(anime).then(async (backdropUrl) => {
+            if (currentHeroAnime?.id !== anime.id) return;
+            if (backdropUrl) {
+                const isUsable = await preloadSpotlightBanner(backdropUrl);
+                if (currentHeroAnime?.id !== anime.id) return;
+                if (isUsable) {
+                    anime.tmdbBackdropImage = backdropUrl;
+                    setHeroArtwork(anime);
+                    return;
+                }
+            }
+            setHeroArtwork(anime);
+        });
+    }
+
+    if (spotlightAnime.length > 1) {
+        const nextAnime = spotlightAnime[(spotlightIndex + 1) % spotlightAnime.length];
+        if (nextAnime && !nextAnime.tmdbBackdropImage && !tmdbBackdropDisabled) {
+            requestTmdbBackdrop(nextAnime).then(async (backdropUrl) => {
+                if (!backdropUrl) return;
+                const isUsable = await preloadSpotlightBanner(backdropUrl);
+                if (isUsable) nextAnime.tmdbBackdropImage = backdropUrl;
+            });
+        }
+    }
     updateSpotlightControls(spotlightIndex);
     updateHeroListButton(anime);
     const heroListStatus = document.getElementById("heroListStatus");
     if (heroListStatus) heroListStatus.textContent = "";
-
-    requestTmdbBackdrop(anime).then(async (backdropUrl) => {
-        if (!backdropUrl || currentHeroAnime?.id !== anime.id) return;
-        const isUsable = await preloadSpotlightBanner(backdropUrl);
-        if (!isUsable || currentHeroAnime?.id !== anime.id) return;
-        anime.tmdbBackdropImage = backdropUrl;
-        setHeroArtwork(anime);
-    });
 
     if (hasPreviousSpotlight) {
         const hero = document.getElementById("hero");

@@ -1,5 +1,5 @@
 / /home/index.html 302
-/watch/* /watch.html 200
-/watch2gether/create/* /watch2gether/create.html 200
-/watch2gether/* /watch2gether/room.html 200
+/watch/* /watch 200
+/watch2gether/create/* /watch2gether/create 200
+/watch2gether/room/* /watch2gether/room 200
 /home/movies.html /home/index.html 301

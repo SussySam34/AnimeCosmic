@@ -942,7 +942,7 @@
 
             if (episodes.length === 0) {
                 clearTimeout(providerFallbackTimer);
-                $("#videoPlayer").src = "about:blank";
+                resetPlayerFrame();
                 $("#playerEmpty").classList.add("show");
                 $("#emptyTitle").textContent = "No episodes released yet";
                 $("#emptyMessage").textContent = "The catalog has not listed a released episode for this anime yet.";
@@ -2136,7 +2136,7 @@
                 clearTimeout(providerFallbackTimer);
                 playbackAttemptSequence += 1;
                 currentPlayerOrigin = "";
-                $("#videoPlayer").src = "about:blank";
+                resetPlayerFrame();
                 $("#playerEmpty").classList.remove("show");
                 $("#playbackState").textContent = trackLookupPending ? "Checking available sources…" : "Looking up Re:ANIME sources…";
                 $("#sourceNote").textContent = trackLookupPending ? "Checking the catalog and backup player." : "Checking the backup player for this episode.";
@@ -2167,10 +2167,27 @@
             loadSelectedPlaybackSource();
         }
 
+        function buildVideoPlayerFrame(url = "about:blank") {
+            const frame = document.createElement("iframe");
+            frame.id = "videoPlayer";
+            frame.title = "Anime video player";
+            frame.allow = "autoplay; fullscreen; picture-in-picture";
+            frame.allowFullscreen = true;
+            frame.src = url;
+            frame.addEventListener("error", () => handleProviderError("failed to load", false));
+            return frame;
+        }
+
+        function resetPlayerFrame() {
+            const oldFrame = $("#videoPlayer");
+            if (!oldFrame) return;
+            oldFrame.replaceWith(buildVideoPlayerFrame("about:blank"));
+        }
+
         function showNoProviderFound(reason) {
             clearTimeout(providerFallbackTimer);
             playbackAttemptSequence += 1;
-            $("#videoPlayer").src = "about:blank";
+            resetPlayerFrame();
             $("#playerEmpty").classList.add("show");
             $("#emptyTitle").textContent = "Could not start this stream";
             $("#emptyMessage").textContent = (reason || "No playable source was listed for this episode.") + " Retry or choose another audio track or episode.";
@@ -2195,8 +2212,9 @@
 
             $("#playerEmpty").classList.remove("show");
             try { currentPlayerOrigin = new URL(candidate.url).origin; } catch { currentPlayerOrigin = ""; }
+            const playerFrame = buildVideoPlayerFrame();
             if (candidate.sourceId === "anikoto") {
-                $("#videoPlayer").addEventListener("load", () => {
+                playerFrame.addEventListener("load", () => {
                     if (attemptId !== playbackAttemptSequence || candidateIndex !== currentProviderCandidate) return;
                     clearTimeout(providerFallbackTimer);
                     setTrackStatus(currentLanguage, "available");
@@ -2205,7 +2223,7 @@
                     $("#sourceNote").classList.remove("warning");
                 }, { once: true });
             } else if (candidate.sourceId === "reanime") {
-                $("#videoPlayer").addEventListener("load", () => {
+                playerFrame.addEventListener("load", () => {
                     if (attemptId !== playbackAttemptSequence || candidateIndex !== currentProviderCandidate) return;
                     // FlixCloud initializes its own one-time playback token inside the
                     // iframe. Don't treat a loaded embed without a postMessage event as
@@ -2216,7 +2234,7 @@
                     $("#sourceNote").classList.remove("warning");
                 }, { once: true });
             } else if (candidate.sourceId === "zokoanime") {
-                $("#videoPlayer").addEventListener("load", () => {
+                playerFrame.addEventListener("load", () => {
                     if (attemptId !== playbackAttemptSequence || candidateIndex !== currentProviderCandidate) return;
                     clearTimeout(providerFallbackTimer);
                     $("#playbackState").textContent = "Player loaded · ZokoAnime";
@@ -2224,7 +2242,7 @@
                     $("#sourceNote").classList.remove("warning");
                 }, { once: true });
             } else if (candidate.sourceId === "strmcx") {
-                $("#videoPlayer").addEventListener("load", () => {
+                playerFrame.addEventListener("load", () => {
                     if (attemptId !== playbackAttemptSequence || candidateIndex !== currentProviderCandidate) return;
                     clearTimeout(providerFallbackTimer);
                     setTrackStatus(currentLanguage, "available");
@@ -2265,7 +2283,7 @@
                                 }
                             }
                         };
-                        $("#videoPlayer").contentWindow?.postMessage(
+                        playerFrame.contentWindow?.postMessage(
                             { protocol, type: "connect" },
                             "https://strm.cx",
                             [channel.port2]
@@ -2273,7 +2291,8 @@
                     } catch {}
                 }, { once: true });
             }
-            $("#videoPlayer").src = candidate.url;
+            playerFrame.src = candidate.url;
+            $("#videoPlayer")?.replaceWith(playerFrame);
             $("#playbackState").textContent = "Loading stream · " + candidate.idType;
             const nextIdType = playbackSourcePreference === "auto" ? candidates[candidateIndex + 1]?.idType : null;
             $("#sourceNote").textContent = nextIdType
@@ -2353,7 +2372,7 @@
             attemptedLanguages = new Set([currentLanguage]);
             const episode = episodes[index];
             saveContinueProgress(0, 0, false);
-            $("#videoPlayer").src = "about:blank";
+            resetPlayerFrame();
             currentPlayerOrigin = "";
             autoNextTriggeredFor = null;
             const updatedUrl = new URL(window.location.href);
@@ -2364,7 +2383,9 @@
             } else {
                 updatedUrl.searchParams.set("episode", String(episode.number));
             }
-            window.history.replaceState({}, "", updatedUrl);
+            if (updatedUrl.href !== window.location.href) {
+                window.history.replaceState(window.history.state, "", updatedUrl);
+            }
             if (broadcast && watchPartyChannel) watchPartyChannel.postMessage({ type: "episode", number: episode.number });
             episodeRangeStart = getEpisodeRangeStart(episode.number);
             $("#episodeEyebrow").textContent = "Season 1 · Episode " + episode.number;
