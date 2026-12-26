@@ -761,30 +761,134 @@
             background: rgba(255, 255, 255, 0.04);
         }
 
-        .rm-gif-bar {
-            padding: 8px 12px;
+        .rm-gif-picker {
+            position: relative;
             border-top: 1px solid var(--rm-line);
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(12, 12, 16, 0.72);
             backdrop-filter: blur(22px) saturate(145%);
+            padding: 10px;
             display: flex;
+            flex-direction: column;
             gap: 8px;
-            align-items: center;
+            max-height: 290px;
         }
 
-        .rm-gif-bar[hidden] {
+        .rm-gif-picker[hidden] {
             display: none;
         }
 
-        .rm-gif-bar .rm-input {
-            flex: 1;
-            height: 34px;
-            font-size: 12px;
+        .rm-gif-picker-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .rm-gif-bar .rm-btn {
-            min-height: 34px;
-            padding: 0 12px;
+        .rm-gif-search-wrap {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .rm-gif-search-wrap .rm-input {
+            width: 100%;
+            height: 34px;
+            padding: 0 30px 0 11px;
             font-size: 12px;
+            border-radius: 9px;
+        }
+
+        .rm-gif-clear {
+            position: absolute;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            border: 0;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 15px;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .rm-gif-clear:hover {
+            color: #fff;
+        }
+
+        .rm-gif-icon-btn {
+            width: 32px;
+            height: 32px;
+            min-height: 32px;
+            padding: 0;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .rm-gif-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        .rm-gif-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            overflow-y: auto;
+            max-height: 195px;
+            padding-right: 2px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        }
+
+        .rm-gif-tile {
+            aspect-ratio: 1 / 1;
+            border: 0;
+            padding: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.06);
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.12s ease;
+        }
+
+        .rm-gif-tile:hover {
+            transform: scale(1.03);
+            opacity: 0.92;
+        }
+
+        .rm-gif-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .rm-gif-status {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 11.5px;
+            color: var(--rm-muted);
+            padding: 18px 8px;
+            line-height: 1.45;
+        }
+
+        .rm-gif-credit {
+            text-align: right;
+            font-size: 10px;
+            letter-spacing: 0.03em;
+            color: rgba(255, 255, 255, 0.42);
         }
 
         .rm-gif-toggle {
@@ -1137,8 +1241,24 @@
                     <div class="rm-chat-divider" id="chatDivider">Room started just now</div>
                 </div>
                 <input id="gifFileInput" type="file" accept="image/gif,image/webp,image/png,image/jpeg" hidden>
+                <div class="rm-gif-picker" id="gifPicker" hidden>
+                    <div class="rm-gif-picker-head">
+                        <div class="rm-gif-search-wrap">
+                            <input class="rm-input" id="gifSearchInput" type="text" maxlength="80" placeholder="Search GIFs..." autocomplete="off">
+                            <button class="rm-gif-clear" id="gifClearBtn" type="button" title="Clear search" aria-label="Clear search" hidden>×</button>
+                        </div>
+                        <button class="rm-gif-icon-btn" id="gifUploadBtn" type="button" title="Upload GIF from device" aria-label="Upload GIF from device">
+                            <i class="fa-solid fa-upload" aria-hidden="true"></i>
+                        </button>
+                        <button class="rm-gif-icon-btn" id="gifCloseBtn" type="button" title="Close GIF picker" aria-label="Close GIF picker">×</button>
+                    </div>
+                    <div class="rm-gif-grid" id="gifGrid">
+                        <div class="rm-gif-status">Loading GIFs…</div>
+                    </div>
+                    <div class="rm-gif-credit">Powered by GIPHY</div>
+                </div>
                 <form class="rm-chat-form" id="chatForm" autocomplete="off">
-                    <button class="rm-btn rm-gif-toggle" id="gifToggleBtn" type="button" title="Upload a GIF or image">GIF</button>
+                    <button class="rm-btn rm-gif-toggle" id="gifToggleBtn" type="button" title="Search or upload a GIF" aria-expanded="false">GIF</button>
                     <input class="rm-input" id="chatInput" type="text" maxlength="400" placeholder="Message or paste a GIF...">
                     <button class="rm-btn rm-btn-primary" type="submit">Send</button>
                 </form>
@@ -1930,14 +2050,126 @@
 
         const gifToggleBtn = $("#gifToggleBtn");
         const gifFileInput = $("#gifFileInput");
-        if (gifToggleBtn && gifFileInput) {
+        const gifPicker = $("#gifPicker");
+        const gifSearchInput = $("#gifSearchInput");
+        const gifClearBtn = $("#gifClearBtn");
+        const gifUploadBtn = $("#gifUploadBtn");
+        const gifCloseBtn = $("#gifCloseBtn");
+        const gifGrid = $("#gifGrid");
+        let gifSearchTimer = null;
+        let gifSearchSeq = 0;
+
+        function setGifPickerOpen(open) {
+            if (!gifPicker || !gifToggleBtn) return;
+            gifPicker.hidden = !open;
+            gifToggleBtn.setAttribute("aria-expanded", String(open));
+            if (open) {
+                if (gifSearchInput) gifSearchInput.focus();
+                if (!gifPicker.dataset.loaded) {
+                    loadGifResults(gifSearchInput ? gifSearchInput.value : "");
+                }
+            }
+        }
+
+        function renderGifStatus(message) {
+            if (!gifGrid) return;
+            gifGrid.innerHTML = "";
+            const status = document.createElement("div");
+            status.className = "rm-gif-status";
+            status.textContent = message;
+            gifGrid.appendChild(status);
+        }
+
+        async function loadGifResults(query = "") {
+            if (!gifGrid || !gifPicker) return;
+            const seq = ++gifSearchSeq;
+            const cleanQuery = String(query || "").trim();
+            renderGifStatus(cleanQuery ? `Searching "${cleanQuery}"…` : "Loading trending GIFs…");
+
+            try {
+                const res = await fetch(`/api/gif/search?q=${encodeURIComponent(cleanQuery)}&limit=18`, {
+                    headers: { Accept: "application/json" }
+                });
+                const data = await res.json().catch(() => null);
+                if (seq !== gifSearchSeq) return;
+                gifPicker.dataset.loaded = "1";
+
+                if (!res.ok || !data?.ok) {
+                    renderGifStatus(data?.error || "Could not load GIFs right now.");
+                    return;
+                }
+
+                const items = Array.isArray(data.results) ? data.results : [];
+                if (items.length === 0) {
+                    renderGifStatus("No GIFs found. Try another search.");
+                    return;
+                }
+
+                gifGrid.innerHTML = "";
+                for (const item of items) {
+                    const safePreview = sanitizeChatGifUrl(item.preview);
+                    const safeUrl = sanitizeChatGifUrl(item.url);
+                    if (!safePreview || !safeUrl) continue;
+                    const tile = document.createElement("button");
+                    tile.type = "button";
+                    tile.className = "rm-gif-tile";
+                    tile.title = escapeText(item.title || "Send GIF");
+                    const img = document.createElement("img");
+                    img.src = safePreview;
+                    img.alt = escapeText(item.title || "GIF");
+                    img.loading = "lazy";
+                    img.referrerPolicy = "no-referrer";
+                    tile.appendChild(img);
+                    tile.addEventListener("click", () => {
+                        sendChatPayload("", safeUrl);
+                        setGifPickerOpen(false);
+                    });
+                    gifGrid.appendChild(tile);
+                }
+            } catch {
+                if (seq === gifSearchSeq) {
+                    renderGifStatus("Could not reach GIF search. Use the upload button instead.");
+                }
+            }
+        }
+
+        if (gifToggleBtn && gifPicker) {
             gifToggleBtn.addEventListener("click", () => {
+                setGifPickerOpen(gifPicker.hidden);
+            });
+        }
+        if (gifCloseBtn) {
+            gifCloseBtn.addEventListener("click", () => setGifPickerOpen(false));
+        }
+        if (gifUploadBtn && gifFileInput) {
+            gifUploadBtn.addEventListener("click", () => {
                 gifFileInput.click();
             });
+        }
+        if (gifFileInput) {
             gifFileInput.addEventListener("change", () => {
                 const file = gifFileInput.files && gifFileInput.files[0];
                 gifFileInput.value = "";
-                if (file) sendChatImageFile(file);
+                if (file) {
+                    sendChatImageFile(file);
+                    setGifPickerOpen(false);
+                }
+            });
+        }
+        if (gifSearchInput) {
+            gifSearchInput.addEventListener("input", () => {
+                const value = gifSearchInput.value;
+                if (gifClearBtn) gifClearBtn.hidden = !value;
+                clearTimeout(gifSearchTimer);
+                gifSearchTimer = setTimeout(() => loadGifResults(value), 280);
+            });
+        }
+        if (gifClearBtn && gifSearchInput) {
+            gifClearBtn.addEventListener("click", () => {
+                gifSearchInput.value = "";
+                gifClearBtn.hidden = true;
+                gifSearchInput.focus();
+                loadGifResults("");
             });
         }
 

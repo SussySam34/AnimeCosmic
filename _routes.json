@@ -5,7 +5,8 @@
     "/api/mal/*",
     "/api/anilist/*",
     "/api/w2g/*",
-    "/api/room/*"
+    "/api/room/*",
+    "/api/gif/*"
   ],
   "exclude": []
 }
